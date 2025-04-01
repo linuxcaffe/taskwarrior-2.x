@@ -232,7 +232,7 @@ void CmdContext::defineContext (const std::vector <std::string>& words, std::str
     if (! valid_write_context)
     {
       std::stringstream warning;
-      warning << format ("The filter '{1}' is not a valid modification string, because it contains {2}.", value, reason)
+      warning << format ("The filter '{1}' is not a valid modification string, because it {2}.", value, reason)
               << "\nAs such, value for the write context cannot be set (context will not apply on task add / task log).\n\n"
               << format ("Please use 'task config context.{1}.write <default mods>' to set default attribute values for new tasks in this context manually.\n\n", words[1]);
       out << colorizeFootnote (warning.str ());
