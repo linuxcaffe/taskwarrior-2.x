@@ -763,10 +763,9 @@ CmdEdit::editResult CmdEdit::editFile (Task& task)
   if (dateformat == "")
     dateformat = Context::getContext ().config.get ("dateformat");
 
-  // Change directory for the editor
+  // Change directory for the editor, doing nothing on error.
   auto current_dir = Directory::cwd ();
-  int ignored = chdir (location._data.c_str ());
-  ++ignored; // Keep compiler quiet.
+  if (chdir (location._data.c_str ()) != 0) {}
 
   // Check if the file already exists, if so, bail out
   Path filepath = Path (file.str ());
@@ -857,7 +856,7 @@ ARE_THESE_REALLY_HARMFUL:
 
   // Cleanup.
   File::remove (file.str ());
-  ignored = chdir (current_dir.c_str ());
+  if (chdir (current_dir.c_str ()) != 0) {}
   return changes
          ? CmdEdit::editResult::changes
          : CmdEdit::editResult::nochanges;
