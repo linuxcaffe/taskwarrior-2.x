@@ -4,6 +4,7 @@
 *.log
 *.runlog
 col.t
+col_description.t
 dom.t
 eval.t
 lexer.t
