@@ -2506,7 +2506,7 @@ std::string Task::diff (const Task& after) const
     else if (isDepAttr (name))
     {
       out << "  - "
-          << format ("Depenency on {1} will be removed.", attr2Dep (name))
+          << format ("Dependency on {1} will be removed.", attr2Dep (name))
           << "\n";
     }
     else if (name == "depends" || name == "tags")
