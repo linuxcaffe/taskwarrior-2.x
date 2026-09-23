@@ -37,9 +37,9 @@
 int main (int, char**)
 {
 #ifdef PRODUCT_TASKWARRIOR
-  UnitTest t (1253);
+  UnitTest t (1289);
 #else
-  UnitTest t (1235);
+  UnitTest t (1271);
 #endif
 
   // Use same Datetime/Duraiton configuration as Context∴:staticInitialization.
@@ -346,6 +346,9 @@ int main (int, char**)
     { "a360fc44-315c-4366-b70c-ea7e7520b749.due",     { { "a360fc44-315c-4366-b70c-ea7e7520b749.due",     Lexer::Type::dom                     }, NO, NO, NO, NO }, },
     { "12345678-1234-1234-1234-123456789012.due",     { { "12345678-1234-1234-1234-123456789012.due",     Lexer::Type::dom                     }, NO, NO, NO, NO }, },
     { "system.os",                                    { { "system.os",                                    Lexer::Type::dom                     }, NO, NO, NO, NO }, },
+    { "rc.context.my-ctx",                            { { "rc.context.my-ctx",                            Lexer::Type::dom                     }, NO, NO, NO, NO }, },
+    { "rc.foo-",                                      { { "rc.foo",                                       Lexer::Type::dom                     }, { "-", Lexer::Type::op }, NO, NO, NO }, },
+    { "due-1d",                                       { { "due",                                          Lexer::Type::dom                     }, { "-", Lexer::Type::op }, { "1d", Lexer::Type::duration }, NO, NO }, },
     { "rc.foo",                                       { { "rc.foo",                                       Lexer::Type::dom                     }, NO, NO, NO, NO }, },
 
     // URL
