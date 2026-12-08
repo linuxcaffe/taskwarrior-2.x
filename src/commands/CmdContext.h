@@ -27,6 +27,7 @@
 #ifndef INCLUDED_CMDCONTEXT
 #define INCLUDED_CMDCONTEXT
 
+#include <iosfwd>
 #include <string>
 #include <Command.h>
 #include <CLI2.h>
