@@ -1,3 +1,23 @@
+> ## This branch: `2.6-dev`, the 2.6.x maintenance line
+>
+> **What it is.** Taskwarrior 2.6.2, kept alive: it builds on current compilers and gets the bug fixes made
+> upstream after 2.6.2 that apply to 2.x code, cherry-picked by hand (each one says
+> `cherry picked from commit …`). Same plain-text data files as 2.6.2; no TaskChampion, no Rust. Not a rival
+> to 3.x: distributions moving to 3.x is fine.
+>
+> **The rule.** A 2.6.x release must be safe to run beside 2.6.2 on the same task data, and differ only in a
+> bug being gone. So: fixes for clearly wrong behaviour, build fixes, typos, man pages, completions, tests.
+> Never a new setting, command or flag, a changed default, changed output that scripts read, or a change to
+> the data files. Those wait for 2.7 (`2.7-dev`); a new data format would be 2.8.
+>
+> **Branches.** `2.6-dev` (default) is the next 2.6.x (`task --version` says `2.6.N-dev`); releases are tags
+> `v2.6.N`. `develop` is upstream's, kept as the source of picks. libshared comes from
+> [linuxcaffe/libshared](https://github.com/linuxcaffe/libshared), branch `2.6`: 2.6.2's pin plus picked fixes.
+>
+> **Install.** `tw -I taskwarrior` ([awesome-taskwarrior](https://github.com/linuxcaffe/awesome-taskwarrior)), or
+> the one-line installer in [linuxcaffe/taskwarrior-2.6](https://github.com/linuxcaffe/taskwarrior-2.6);
+> `TASK_REF=2.6-dev` builds this branch. Distribution packages ship 3.x.
+
 <div align="center">
 <img src="https://avatars.githubusercontent.com/u/36100920?s=200&u=24da05914c20c4ccfe8485310f7b83049407fa9a&v=4"></br>
 
