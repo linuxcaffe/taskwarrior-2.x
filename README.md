@@ -16,7 +16,7 @@
 >
 > **Install.** `tw -I taskwarrior` ([awesome-taskwarrior](https://github.com/linuxcaffe/awesome-taskwarrior)), or
 > the one-line installer in [linuxcaffe/taskwarrior-2.6](https://github.com/linuxcaffe/taskwarrior-2.6);
-> `TASK_REF=2.6-dev` builds this branch. Distribution packages ship 3.x.
+> `TASK_REF=2.6-dev` builds this branch. Distribution packages may or may not ship 3.x.
 
 <div align="center">
 <img src="https://avatars.githubusercontent.com/u/36100920?s=200&u=24da05914c20c4ccfe8485310f7b83049407fa9a&v=4"></br>
