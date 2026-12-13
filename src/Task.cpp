@@ -995,6 +995,23 @@ std::string Task::composeJSON (bool decorate /*= false*/) const
     if (i.second == "")
         continue;
 
+    // Export (decorate) leaves out a date that doesn't parse, with a warning,
+    // so one bad value doesn't stop the whole export.  Hooks, the backlog and
+    // sync still throw: a task passed through them must never lose a value.
+    if (decorate && Task::attributes[i.first] == "date")
+    {
+      try
+      {
+        Datetime check (i.second);
+      }
+      catch (const std::string&)
+      {
+        Context::getContext ().footnote (format ("Task {1}: '{2}' is not a valid date for {3}, so export leaves {3} out.",
+                                                 get ("uuid"), i.second, i.first));
+        continue;
+      }
+    }
+
     if (attributes_written)
       out << ',';
 

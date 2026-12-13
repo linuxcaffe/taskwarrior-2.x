@@ -31,6 +31,7 @@ import json
 import sys
 import numbers
 import os
+import re
 import unittest
 
 # Ensure python finds the local simpletap module
@@ -193,6 +194,41 @@ class TestExportCommandLimit(TestCase):
         code, out, err = self.t("/o/ limit:1 export")
         self.assertIn("one", out)
         self.assertNotIn("two", out)
+
+
+class TestExportInvalidDate(TestCase):
+    def setUp(self):
+        self.t = Task()
+
+    def test_invalid_date_left_out_with_warning(self):
+        """export leaves out a date that doesn't parse, warns, exports the rest"""
+        self.t("add one due:tomorrow")
+        self.t("add two")
+        path = os.path.join(self.t.datadir, "pending.data")
+        with open(path) as f:
+            data = f.read()
+        with open(path, "w") as f:
+            f.write(re.sub(r'due:"\d+"', 'due:"abc"', data))
+
+        code, out, err = self.t("export rc.verbose=footnote")
+        tasks = json.loads(out)
+        self.assertEqual(len(tasks), 2)
+        self.assertNotIn("due", tasks[0])
+        self.assertIn("'abc' is not a valid date for due", err)
+
+    def test_writes_still_stop_on_it(self):
+        """only export skips: a write to the task still stops, the value kept"""
+        self.t("add one due:tomorrow")
+        path = os.path.join(self.t.datadir, "pending.data")
+        with open(path) as f:
+            data = f.read()
+        with open(path, "w") as f:
+            f.write(re.sub(r'due:"\d+"', 'due:"abc"', data))
+
+        code, out, err = self.t.runError("1 annotate hello")
+        self.assertIn("'abc' is not a valid date", err)
+        with open(path) as f:
+            self.assertIn('due:"abc"', f.read())
 
 
 if __name__ == "__main__":
