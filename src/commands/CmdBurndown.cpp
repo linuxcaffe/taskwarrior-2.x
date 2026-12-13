@@ -646,6 +646,10 @@ Datetime Chart::decrement (const Datetime& input, char period)
 // Do '_bars[epoch] = Bar' for every bar that may appear on a chart.
 void Chart::generateBars ()
 {
+  // render() rejects these dimensions; avoid generating out-of-range dates first.
+  if (_graph_height < 5 || _graph_width < 2 || _graph_height > 1000 || _graph_width > 1000)
+    return;
+
   Bar bar;
 
   // Determine the last bar date.
