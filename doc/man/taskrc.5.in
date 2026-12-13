@@ -242,11 +242,12 @@ Determines whether to use ioctl to establish the size of the window you are
 using, for text wrapping.
 
 .TP
-.B limit:25
+.B limit=25
 Specifies the desired number of tasks a report should show, if a positive
 integer is given.  The value 'page' may also be used, and will limit the
-report output to as many lines of text as will fit on screen. Default value
-is '25'.
+report output to as many lines of text as will fit on screen. There is no
+default: reports show every matching task unless this is set, or their own
+filter contains a limit (the 'next' report uses 'limit:page').
 
 .TP
 .B defaultwidth=80
