@@ -27,6 +27,7 @@
 ###############################################################################
 
 import sys
+import json
 import os
 import re
 import unittest
@@ -101,6 +102,21 @@ class TestRecurrenceLimit(TestCase):
 
         code, out, err = self.t("list rc.recurrence.limit:4")
         self.assertEqual(out.count("one"), 4)
+
+
+class TestRecurrenceDistantWait(TestCase):
+    def setUp(self):
+        """Executed before each test in the class"""
+        self.t = Task()
+
+    def test_wait_more_than_68_years_after_due(self):
+        """A wait far beyond due carries into each instance (no 32-bit wrap)"""
+        self.t("add parked due:2026-11-01 wait:2099-01-01 recur:weekly")
+        code, out, err = self.t("status:waiting export")
+        instances = [t for t in json.loads(out) if "parent" in t]
+        self.assertGreater(len(instances), 1)
+        for t in instances:
+            self.assertTrue(t["wait"].startswith("2099"), t["wait"])
 
 
 class TestRecurrenceWeekdays(TestCase):
