@@ -264,7 +264,7 @@ _task_default() {
   local cmd ret=1
 
   integer i=1
-  local _task_cmds=($(task rc.hooks=0 _commands; task _aliases))
+  local _task_cmds=($(task rc.hooks=0 _commands; task rc.hooks=0 _aliases))
   while (( i < $#words ))
   do
     cmd="${_task_cmds[(r)$words[$i]]}"
