@@ -76,7 +76,7 @@ end
 
 function __fish.task.zsh
   set -q argv[2]; and set task_argv $argv[2..-1]
-  task _zsh$argv[1] $task_argv | sed 's/:/	/'
+  task rc.hooks=0 _zsh$argv[1] $task_argv | sed 's/:/	/'
 end
 
 
@@ -160,7 +160,7 @@ end
 
 function __fish.task.list.attr_name
   # # BUG: doesn't support file completion
-  for attr in (task _columns)
+  for attr in (task rc.hooks=0 _columns)
     if set -l idx (contains -i -- $attr $__fish_task_static_attr_desc_keys)
       # use builtin friendly description
       echo -e "$attr:\tattribute:$__fish_task_static_attr_desc_vals[$idx]"
@@ -218,11 +218,11 @@ function __fish.task.list.command_mods
 end
 
 function __fish.task.list.config
-  task _config
+  task rc.hooks=0 _config
 end
 
 function __fish.task.list.context
-  task _context
+  task rc.hooks=0 _context
 end
 
 function __fish.task.list.depends
@@ -236,7 +236,7 @@ end
 function __fish.task.list.id
   set show_type $argv[1]
   if test -z $show_type
-    task _ids
+    task rc.hooks=0 _ids
   else if [ $show_type = 'with_description' ]
     __fish.task.zsh ids
   end
@@ -282,11 +282,11 @@ function __fish.task.list.priority
 end
 
 function __fish.task.list.project
-  task _projects
+  task rc.hooks=0 _projects
 end
 
 function __fish.task.list.rc
-  task _config
+  task rc.hooks=0 _config
 end
 
 function __fish.task.list.status
@@ -294,7 +294,7 @@ function __fish.task.list.status
 end
 
 function __fish.task.list.tag
-  set -l tags (task _tags)
+  set -l tags (task rc.hooks=0 _tags)
   printf '+%s\n' $tags
   # compatibility, older fish won't allow - in format
   printf ' %s\n' $tags | tr ' ' '-'
