@@ -617,9 +617,9 @@ int CmdNews::execute (std::string& output)
 
     if (matches.size () == 1 && matches[0] == "yes")
 #if defined (DARWIN)
-      system ("open 'https://github.com/sponsors/GothenburgBitFactory/'");
+      if (system ("open 'https://github.com/sponsors/GothenburgBitFactory/'") != 0) {}
 #else
-      system ("xdg-open 'https://github.com/sponsors/GothenburgBitFactory/'");
+      if (system ("xdg-open 'https://github.com/sponsors/GothenburgBitFactory/'") != 0) {}
 #endif
 
     std::cout << std::endl;
