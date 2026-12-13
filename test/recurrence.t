@@ -118,6 +118,16 @@ class TestRecurrenceDistantWait(TestCase):
         for t in instances:
             self.assertTrue(t["wait"].startswith("2099"), t["wait"])
 
+    def test_wait_someday_is_the_cap(self):
+        """A template waiting until someday parks every instance at someday"""
+        self.t("add parked due:2026-11-01 wait:someday recur:weekly")
+        code, out, err = self.t("status:waiting export")
+        instances = [t for t in json.loads(out) if "parent" in t]
+        self.assertGreater(len(instances), 1)
+        for t in instances:
+            self.assertTrue(t["wait"].startswith("9999"), t["wait"])
+        self.assertEqual(len({t["wait"] for t in instances}), 1)
+
 
 class TestRecurrenceWeekdays(TestCase):
     def setUp(self):

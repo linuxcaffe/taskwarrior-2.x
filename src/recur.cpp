@@ -101,7 +101,16 @@ void handleRecurrence ()
             Datetime old_wait (t.get_date ("wait"));
             Datetime old_due (t.get_date ("due"));
             Datetime due (d);
-            rec.set ("wait", format ((due + (old_wait - old_due)).toEpoch ()));
+            Datetime wait = due + (old_wait - old_due);
+
+            // 'someday' is the cap: a wait that lands past it (a template
+            // parked at someday, its instances due later) stays someday,
+            // instead of running past the last date Taskwarrior can read.
+            Datetime someday ("someday");
+            if (wait > someday)
+              wait = someday;
+
+            rec.set ("wait", format (wait.toEpoch ()));
             rec.setStatus (Task::waiting);
             mask += 'W';
           }
