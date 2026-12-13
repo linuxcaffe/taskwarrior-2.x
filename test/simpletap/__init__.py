@@ -248,7 +248,7 @@ class TAPTestRunner(unittest.runner.TextTestRunner):
                     warnings.filterwarnings(
                         'module',
                         category=DeprecationWarning,
-                        message='Please use assert\w+ instead.')
+                        message=r'Please use assert\w+ instead.')
             startTestRun = getattr(result, 'startTestRun', None)
             if startTestRun is not None:
                 startTestRun(test.countTestCases())

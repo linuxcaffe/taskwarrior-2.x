@@ -53,8 +53,8 @@ class TestDiagnostics(TestCase):
         self.t.activate_hooks()
         code, out, err = self.t.diag()
         self.tap(out)
-        self.assertRegex(out, "Compliance:\s+C\+\+17")
-        self.assertRegex(out, "libgnutls:\s+\d+\.\d+\.\d+")
+        self.assertRegex(out, r"Compliance:\s+C\+\+17")
+        self.assertRegex(out, r"libgnutls:\s+\d+\.\d+\.\d+")
         self.assertIn("edlin", out)
         self.assertIn("strict", out)
 
