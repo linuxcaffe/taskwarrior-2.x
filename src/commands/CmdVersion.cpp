@@ -68,7 +68,7 @@ int CmdVersion::execute (std::string& output)
   Table link;
   link.width (width);
   link.add ("");
-  link.set (link.addRow (), 0, "Documentation for Taskwarrior can be found using 'man task', 'man taskrc', 'man task-color', 'man task-sync' or at https://taskwarrior.org");
+  link.set (link.addRow (), 0, "Documentation for Taskwarrior can be found using 'man task', 'man taskrc', 'man task-color' or 'man task-sync'. This release is from the Taskwarrior 2.x line: https://github.com/linuxcaffe/taskwarrior-2.x");
 
   Color bold;
   if (Context::getContext ().color ())

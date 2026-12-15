@@ -62,7 +62,8 @@ int CmdHelp::execute (std::string& output)
            + composeUsage ()
            + '\n'
            + "Documentation for Taskwarrior can be found using 'man task', 'man taskrc', 'man "
-             "task-color', 'man task-sync' or at https://taskwarrior.org\n"
+             "task-color' or 'man task-sync'. This release is from the Taskwarrior 2.x line:\n"
+             "https://github.com/linuxcaffe/taskwarrior-2.x\n"
              "\n"
              "The general form of commands is:\n"
              "  task [<filter>] <command> [<mods>]\n"

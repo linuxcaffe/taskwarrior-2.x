@@ -76,7 +76,7 @@ class TestVersion(TestCase):
         expected = "task {0}".format(self.slurp())
         self.assertIn(expected, out)
         self.assertIn("MIT license", out)
-        self.assertIn("https://taskwarrior.org", out)
+        self.assertIn("https://github.com/linuxcaffe/taskwarrior-2.x", out)
 
     def test_under_version(self):
         """_version and diagnostics output expected version and syntax"""

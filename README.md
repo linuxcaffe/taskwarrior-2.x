@@ -1,160 +1,103 @@
-> ## This branch: `2.6-dev`, the 2.6.x maintenance line
->
-> **What it is.** Taskwarrior 2.6.2, kept alive: it builds on current compilers and gets the bug fixes made
-> upstream after 2.6.2 that apply to 2.x code, cherry-picked by hand (each one says
-> `cherry picked from commit …`). Same plain-text data files as 2.6.2; no TaskChampion, no Rust. Not a rival
-> to 3.x: distributions moving to 3.x is fine.
->
-> **The rule.** A 2.6.x release must be safe to run beside 2.6.2 on the same task data, and differ only in a
-> bug being gone. So: fixes for clearly wrong behaviour, build fixes, typos, man pages, completions, tests.
-> Never a new setting, command or flag, a changed default, changed output that scripts read, or a change to
-> the data files. Those wait for 2.7 (`2.7-dev`); a new data format would be 2.8.
->
-> **Branches.** `2.6-dev` (default) is the next 2.6.x (`task --version` says `2.6.N-dev`); releases are tags
-> `v2.6.N`. `develop` is upstream's, kept as the source of picks. libshared comes from
-> [linuxcaffe/libshared](https://github.com/linuxcaffe/libshared), branch `2.6`: 2.6.2's pin plus picked fixes.
->
-> **Install.** `tw -I taskwarrior` ([awesome-taskwarrior](https://github.com/linuxcaffe/awesome-taskwarrior)), or
-> the one-line installer in [linuxcaffe/taskwarrior-2.6](https://github.com/linuxcaffe/taskwarrior-2.6);
-> `TASK_REF=2.6-dev` builds this branch. Distribution packages may or may not ship 3.x.
+# Taskwarrior 2
 
-<div align="center">
-<img src="https://avatars.githubusercontent.com/u/36100920?s=200&u=24da05914c20c4ccfe8485310f7b83049407fa9a&v=4"></br>
+Taskwarrior 2.6, maintained. The `task` you know: tasks kept in plain-text files, the 2.6 hook API, and
+every report, setting and script you've built on them. It builds on today's compilers and CMake, and it
+has the bug fixes that came after 2.6.2.
 
-[![GitHub Actions build status](https://github.com/GothenburgBitFactory/taskwarrior/workflows/tests/badge.svg?branch=develop)](https://github.com/GothenburgBitFactory/taskwarrior/actions)
-[![Release](https://img.shields.io/github/v/release/GothenburgBitFactory/taskwarrior)](https://github.com/GothenburgBitFactory/taskwarrior/releases/latest)
-[![Release date](https://img.shields.io/github/release-date/GothenburgBitFactory/taskwarrior)](https://github.com/GothenburgBitFactory/taskwarrior/releases/latest)
-[![GitHub Sponsors](https://img.shields.io/github/sponsors/GothenburgBitFactory?color=green)](https://github.com/sponsors/GothenburgBitFactory/)
-</br>
-[![Twitter](https://img.shields.io/twitter/follow/taskwarrior?style=social)](https://twitter.com/taskwarrior)
-</div>
+**It's for** anyone on 2.6.2 who wants to stay there without falling behind: people whose hooks, scripts
+and clients (vit, tasksh, tw-web, shell prompts) expect 2.x, people who sync their
+`~/.task` with git, and anyone who would rather keep their tasks in text files.
 
-## Taskwarrior
-![OS-X downloads](https://img.shields.io/homebrew/installs/dy/task?label=OS-X%20downloads)
-![Github downloads](https://img.shields.io/github/downloads/GothenburgBitFactory/taskwarrior/total?label=Github%20downloads)
-![Linux downloads](https://img.shields.io/badge/Linux%20downloads-unknown-gray)
+## What's in 2.6.3
 
-Taskwarrior is a command line task list management utility with a [multitude of
-features](https://taskwarrior.org/docs/), developed as a portable open source project
-with an active and quite vast [ecosystem of tools, hooks and
-extensions](https://taskwarrior.org/tools/).
+2.6.3 is being readied. The `2.6-dev` branch is what it will be, and it is in daily use.
 
-### HEADS UP! 
-### This fork is to intended to preserve the taskwarrior 2.6.2 codebase, and to allow for further fixes and improvements!!
-It's great to see that taskwarrior is still an active project and the active developers, working on version 3.x, have a vision that fuses taskchampion and an SQL database. It's cool, and in rust, and everything.. but they are decidedly uninterested in further work on the 2.x (data as text files) codebase.
+- **Bug fixes from upstream.** About fifty fixes made upstream after 2.6.2, picked by hand onto 2.6
+  wherever the 2.x code has the same bug. Each one keeps its original commit and author (`cherry picked
+  from commit …`). Most of this release is upstream's work, now in a 2.x build.
+- **Bugs found in 2.6.2 and fixed here.** For example, `annotate` mangled backslashes (`C:\new` was stored
+  with a newline), and a context defined as `a or b` made `task add` save "or" into the description.
+- **Builds clean** with CMake 4, current GCC, and clang 21 on Android (Termux), with no compiler warnings.
+- **Docs, completions, man pages.** Typos fixed, and the zsh and fish completions no longer fire your hooks.
 
-It was the fact that task used a text-file to store data, that first hooked me to the project. I'm almost certainly first taskwarrior user, and technically the original taskwarrior Designer! I worked with the orginal programmer, Paul Beckingham, as he brilliantly implemented so many of my crazy ideas, like colors, urgency, reports, UDAs, attribute modifiers and SO much more! 
+## The rule for 2.6.x
 
-Because I'm an old fart, set im my ways like that, and kind of squeamish about keeping my task data as a SQL database, this repo is somewhare I can try to apply fixes and cherry-pick from changes made after official 2.6.2 releases, and to curate some of the things that I think belong with it. That said, I'm a terrible programmer, a dubious developer, and would welcome input, ideas and contributions.
+A 2.6.x release has to be safe to run beside 2.6.2 on the same task data, and differ from it only in that
+a bug is gone. So 2.6.x takes fixes for clearly wrong behaviour, build fixes, typos, man pages,
+completions and tests. It never adds a new setting, command or flag, changes a default, changes output
+that scripts read, or changes the data files.
+
+New features wait for **2.7**, which uses the same data files, so 2.7 and 2.6 machines can share
+tasks. A new data format would be **2.8**.
+
+## How it's tested
+
+Every change on `2.6-dev` gets the same checks:
+- the bug is reproduced on 2.6.2 first;
+- a fresh clone builds with no warnings;
+- Taskwarrior's own test suite passes (about 3,900 tests), and so do the test suites of vit and tw-web,
+  which read `task`'s output;
+- a differential run against 2.6.2 shows identical output, apart from the bug being gone;
+- the same build and suite also run on an Android phone (Termux, CMake 4, clang 21).
 
 ## Install
-[![Arch](https://img.shields.io/archlinux/v/community/x86_64/task)](https://archlinux.org/packages/community/x86_64/task/)
-[![Debian](https://img.shields.io/debian/v/task/testing)](https://packages.debian.org/search?keywords=task&searchon=names&suite=all&section=all)
-[![Fedora](https://img.shields.io/fedora/v/task)](https://bodhi.fedoraproject.org/updates/?packages=task)
-[![Homebrew](https://img.shields.io/homebrew/v/task)](https://formulae.brew.sh/formula/task#default)
-[![Ubuntu](https://img.shields.io/ubuntu/v/task)](https://packages.ubuntu.com/search?keywords=task&searchon=names&suite=hirsute&section=all)
 
-Taskwarrior is packaged on a wide range of [Linux/Unix systems, Mac OS and
-Windows](https://taskwarrior.org/download/). Check out the latest available
-packages in repositories of your OS distribution of choice [on
-Repology](https://repology.org/project/taskwarrior/versions).
+The one-line installer (Linux builds into `~/.local` with no sudo; Termux gets a `task2` package), from
+[linuxcaffe/taskwarrior-2.6](https://github.com/linuxcaffe/taskwarrior-2.6):
 
-Alternatively, you can build Taskwarrior from source.
+```bash
+curl -fsSL https://raw.githubusercontent.com/linuxcaffe/taskwarrior-2.6/main/install.sh | TASK_REF=2.6-dev bash
+```
 
-## Documentation
+Leave out `TASK_REF=2.6-dev` and you get the 2.6.2 release instead. If a Taskwarrior 3.x is installed, the
+installer offers to replace it, and saves your tasks (`task export`) before removing anything. With
+[awesome-taskwarrior](https://github.com/linuxcaffe/awesome-taskwarrior)'s `tw`, the same thing is
+`tw -I taskwarrior`.
 
-The [online documentation](https://taskwarrior.org/docs), downloads, news and
-more are available on our website, [taskwarrior.org](https://taskwarrior.org).
+Or build it yourself. You need git, cmake, make, a C++17 compiler, `uuid-dev`, and `libgnutls28-dev` (for
+sync):
 
-We also recommend following [@taskwarrior on
-Twitter](https://twitter.com/taskwarrior), where we share info about new
-features, releases and various tips and tricks for new Taskwarrior users.
+```bash
+git clone --recursive -b 2.6-dev https://github.com/linuxcaffe/taskwarrior-2.x.git
+cd taskwarrior-2.x
+cmake -DCMAKE_BUILD_TYPE=Release .
+make -j"$(nproc)"
+sudo make install          # or: cmake -DCMAKE_INSTALL_PREFIX="$HOME/.local" . && make install
+```
 
-## Community
-[![Twitter](https://img.shields.io/twitter/follow/taskwarrior?style=social)](https://twitter.com/taskwarrior)
-[![Reddit](https://img.shields.io/reddit/subreddit-subscribers/taskwarrior?style=social)](https://reddit.com/r/taskwarrior/)
-[![Libera.chat](https://img.shields.io/badge/IRC%20libera.chat-online-green)](https://web.libera.chat/#taskwarrior)
-[![Discord](https://img.shields.io/discord/796949983734661191?label=discord)](https://discord.gg/eRXEHk8w62)
-[![Github discussions](https://img.shields.io/github/discussions/GothenburgBitFactory/taskwarrior?label=GitHub%20discussions)](https://github.com/GothenburgBitFactory/taskwarrior/discussions)
+## Taskwarrior 2 and 3
 
-Taskwarrior has a lively community on many places on the internet.
+Taskwarrior 3.x is the upstream project's current line, developed at
+[GothenburgBitFactory/taskwarrior](https://github.com/GothenburgBitFactory/taskwarrior). It keeps tasks in
+a TaskChampion database, syncs differently, and has its own direction. This line exists for people who
+want or need 2.x. It isn't a rival: if 3.x suits you, use 3.x.
 
-Best place to ask questions is our [discussions forum on
-Github](https://github.com/GothenburgBitFactory/taskwarrior/discussions). For
-other support options, take a look at
-[taskwarrior.org/support](https://taskwarrior.org/support)
+To move from 3.x to 2.x, run `task export > tasks.json` while 3.x is still installed. 2.6 can't read 3.x's
+database, so keep that file. Bringing it back in with `task import` is being tested.
 
-For code contributions, please use pull requests, or alternately send your code patches to
-[support@gothenburgbitfactory.org](mailto:support@gothenburgbitfactory.org)
+## Branches
 
-## Branching Model
+- `2.6-dev` (default) is the next 2.6.x, and `task --version` says `2.6.N-dev`. Releases are tags `v2.6.N`.
+- `develop` and `stable` are upstream's, kept as the source of picks.
+- libshared comes from [linuxcaffe/libshared](https://github.com/linuxcaffe/libshared), branch `2.6`:
+  2.6.2's pinned version plus picked fixes.
 
-We use the following branching model:
+## Bugs and contributions
 
-* `stable` is a branch containing the content of the latest release. Building
-  from here is the same as building from the latest tarball, or installing a
-  binary package. No development is done on the `stable` branch.
+Report bugs in this release on [this repository's issues](https://github.com/linuxcaffe/taskwarrior-2.x/issues),
+with the output of `task diagnostics`. If a bug is also in 3.x, upstream will want to hear about it too.
+Pull requests for fixes are welcome against `2.6-dev`; for anything new, open an issue first, since it
+waits for 2.7.
 
-* `develop` is the current development branch. All work is done here, and upon
-  release it will be merged to `stable`. While development branch is not
-  stable, we utilize CI to ensure we're at least not merging improvements that
-  break existing tests, and hence should be relatively safe. We still recommend
-  making backups when using the development branch.
+## Credits
 
-## Installing
+Taskwarrior was written by Paul Beckingham, Federico Hernandez, Tomas Babej and many contributors (see
+[AUTHORS](AUTHORS)), and designed by David J Patrick, who maintains this line. The fixes picked from
+upstream are by their original authors, whose names stay on every commit.
 
-There are many binary packages available, but to install from source requires:
-
-* git
-* cmake
-* make
-* C++ compiler, currently gcc 7.1+ or clang 5.0+ for full C++17 support
-* uuid-dev (was libuuid-dev)
-* GnuTLS (optional, required for sync)
-
-Download the tarball, and expand it:
-
-    $ curl -O https://taskwarrior.org/download/task-2.6.2.tar.gz
-    $ tar xzf task-2.6.2.tar.gz
-    $ cd task-2.6.2
-
-Or clone this repository:
-
-    $ git clone --recursive -b stable https://github.com/GothenburgBitFactory/taskwarrior.git
-    $ cd taskwarrior
-
-Then build:
-
-    $ cmake -DCMAKE_BUILD_TYPE=release .
-    ...
-    $ make
-    ...
-    [$ make test]
-    ...
-    $ sudo make install
-
-## Contributing
-[![Contributors](https://img.shields.io/github/contributors/GothenburgBitFactory/taskwarrior)](https://github.com/GothenburgBitFactory/taskwarrior/graphs/contributors)
-[![Milestone progress](https://img.shields.io/github/milestones/progress/GothenburgBitFactory/taskwarrior/26?label=current%20milestone%20issues)](https://github.com/GothenburgBitFactory/taskwarrior/milestone/26)
-[![Good first issus](https://img.shields.io/github/issues/GothenburgBitFactory/taskwarrior/good%20first%20issue)](https://github.com/GothenburgBitFactory/taskwarrior/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
-
-Your contributions are especially welcome.
-Whether it comes in the form of code patches, ideas, discussion, bug reports, encouragement or criticism, your input is needed.
-
-Visit [Github](https://github.com/GothenburgBitFactory/taskwarrior) and participate in the future of Taskwarrior.
-
-## Sponsoring
-[![GitHub Sponsors](https://img.shields.io/github/sponsors/GothenburgBitFactory?color=green)](https://github.com/sponsors/GothenburgBitFactory/)
-
-Taskwarrior is a result of work of mostly small group of volunteers, and has been in development since 2006.
-
-If you are a happy Taskwarrior user, please consider [sponsoring us through
-Github Sponsors](https://github.com/sponsors/GothenburgBitFactory/).
-
-Every sponsorship matters, as it directly increases the number of hours core
-developers can contribute to the project and makes the project more sustainable.
+The tools built on 2.x (hooks, the `tw` wrapper, a web UI, sync between machines) are collected in
+[awesome-taskwarrior](https://github.com/linuxcaffe/awesome-taskwarrior).
 
 ## License
 
-Taskwarrior is released under the MIT license.
-For details check the [LICENSE](LICENSE) file.
+MIT, as Taskwarrior has always been. See [LICENSE](LICENSE).

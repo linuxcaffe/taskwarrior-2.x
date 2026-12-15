@@ -1604,18 +1604,18 @@ https://www.opensource.org/licenses/mit-license.php for more information.
 For more information regarding Taskwarrior, see the following:
 
 .TP
-The official site at
+This release, from the Taskwarrior 2.x line (2.6.x maintenance, plain-text data files), at
+<https://github.com/linuxcaffe/taskwarrior-2.x>
+
+.TP
+The Taskwarrior site, which documents the current 3.x releases (much of it applies to 2.x too), at
 <https://taskwarrior.org>
 
 .TP
-The official code repository at
+Upstream Taskwarrior's code repository at
 <https://github.com/GothenburgBitFactory/taskwarrior>
-
-.TP
-You can contact the project by emailing
-<support@GothenburgBitFactory.org>
 
 .SH REPORTING BUGS
 .TP
-Bugs in Taskwarrior may be reported to the issue-tracker at
-<https://github.com/GothenburgBitFactory/taskwarrior/issues>
+Bugs in this release may be reported to the 2.x line's issue-tracker at
+<https://github.com/linuxcaffe/taskwarrior-2.x/issues>
