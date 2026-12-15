@@ -807,9 +807,9 @@ to 25 lines.
 .TP
 .B wait:<wait-date>
 When a task is given a wait date, it is hidden from most built-in reports, which
-exclude +WAITING.  When the date is in the past, the task is not considered +WAITING,
-and again becomes visible.  Note that, for compatibilty, such tasks are shown as
-having status "waiting", but this will change in a future release.
+exclude +WAITING, and its status is "waiting".  When the date is in the past, the
+task is not considered +WAITING, its status is "pending" again, and it becomes
+visible.  The wait date itself is kept.
 
 .TP
 .B depends:<id1,id2 ...>
