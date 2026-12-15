@@ -1,12 +1,20 @@
 # Taskwarrior 2
 
-Taskwarrior 2.6, maintained. The `task` you know: tasks kept in plain-text files, the 2.6 hook API, and
-every report, setting and script you've built on them. It builds on today's compilers and CMake, and it
-has the bug fixes that came after 2.6.2.
+People have found surprising ways to extend Taskwarrior. They pull issues from GitHub and Jira into it,
+track time with Timewarrior, and turn tasks into calendar events, ledger entries and journal notes. They
+sync `~/.task` between machines with git, and they've built dozens of reports, themes, clients and phone
+apps. Most of it rests on what 2.x provides: tasks kept as plain text, JSON in and out, and a hook API that
+hands every change to code you wrote yourself.
 
-**It's for** anyone on 2.6.2 who wants to stay there without falling behind: people whose hooks, scripts
-and clients (vit, tasksh, tw-web, shell prompts) expect 2.x, people who sync their
-`~/.task` with git, and anyone who would rather keep their tasks in text files.
+All of that still runs on 2.6.2, and 2.6.2 is still what Debian 13, Ubuntu 24.04 LTS and Raspberry Pi OS
+ship. That is changing. Arch, Fedora, Homebrew and Termux have moved to 3.x, and Debian 14 and Ubuntu 26.10
+follow. Under 3.x your tasks live in a SQLite database instead of text files, with no simple way back.
+Meanwhile 2.6.2 is going stale where it stands: its build instructions no longer work, CMake 4 won't
+configure the source, and the documentation online now describes 3.x.
+
+This project keeps 2.6 buildable and maintained. It has more than fifty bug fixes and corrections, most of
+them picked from upstream's later work, and it builds cleanly on current compilers. It passes Taskwarrior's
+own test suite, including the tests that came with those fixes.
 
 ## What's in 2.6.3
 
