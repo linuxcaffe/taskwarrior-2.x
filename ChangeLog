@@ -1,5 +1,102 @@
 ------ current release ---------------------------
-2.6.2 -
+
+2.6.3 (2026-12-22)
+
+The first release of the 2.6.x maintenance line, from linuxcaffe/taskwarrior-2.x:
+fixes only, safe beside 2.6.2 on the same data. Most were written for later
+versions of Taskwarrior and are picked from there. "TW #" is a number in
+GothenburgBitFactory/taskwarrior.
+
+Data and crashes
+- TW #2219 DOM references to rc names with dashes (rc.context.my-ctx) work
+           Thanks to RayanR000 for contributing.
+- TW #2941 Urgency inheritance works when the two tasks have the same urgency
+           Thanks to Philipp Oberdiek for contributing.
+- TW #3052 Dates past January 2038 are handled throughout
+           Thanks to Bernhard M. Wiedemann for contributing.
+- TW #3241 A malformed import no longer crashes; nothing is imported from it
+           Thanks to Dustin J. Mitchell for contributing.
+- TW #3479 A task without an entry date no longer trips an assert in urgency
+           Thanks to Dustin J. Mitchell for contributing.
+- TW #3560 import warns when a UUID occurs more than once
+           Thanks to Adrian Sadłocha for contributing.
+- TW #3620 config reports a failure to write .taskrc
+           Thanks to Gagan Nagaraj for contributing.
+- TW #3859 Backslashes in annotations are stored as typed (C:\new)
+           Thanks to Dustin J. Mitchell for contributing.
+- A context defined as one quoted filter with 'or' is no longer stored as a
+  write context, which put 'or ...' into new descriptions
+           Thanks to Yurii Bakurov for contributing.
+- Dependency chains are repaired when an on-modify hook is installed
+           Thanks to Jatin Chauhan for contributing.
+- Negative urgency is inherited
+           Thanks to Jackson Abascal for contributing.
+- burndown refuses an oversized chart before building it
+           Thanks to Jatin Chauhan for contributing.
+- A recurring task's wait more than 68 years after its due date no longer
+  overflows and breaks every report
+           Thanks to Dustin J. Mitchell for contributing.
+- The wait date of a recurring task's instance is capped at 'someday'; past it,
+  every report failed
+- export leaves out a date it can't read, with a warning, instead of stopping
+  halfway through its JSON
+- eopww is right on Saturdays
+           Thanks to Thomas Lauf for contributing.
+- JSON ending in a backslash, and lines with NULs, are read safely
+           Thanks to Dustin J. Mitchell for contributing.
+
+Display
+- TW #2763 show recognizes hooks.location
+           Thanks to sec65 for contributing.
+- TW #2769 start on a completed task puts its note in the right place
+           Thanks to Dominik Rehák for contributing.
+- TW #3466 show recognizes limit
+           Thanks to Andonome for contributing.
+- TW #3914 Wrapped annotations keep their indentation
+           Thanks to Greg Bell for contributing.
+- info aligns urgency values, and the countdown format measures its width
+  correctly
+           Thanks to Dominik Rehák for contributing.
+- The oneline description format measures annotations correctly
+           Thanks to Jatin Chauhan for contributing.
+- summary keeps projects without tasks of their own next to their subprojects
+           Thanks to Jatin Chauhan for contributing.
+- _tags applies its filter, so complete.all.tags=0 works as documented
+           Thanks to Nikos Koukis for contributing.
+- Typos in messages
+           Thanks to Raf Czlonka, DBV, Dustin J. Mitchell and Simon Ward for
+           contributing.
+
+Building
+- TW #3495 #3564 #3873 No compiler warnings
+           Thanks to Hector Dearman, Adrian Sadłocha and Dustin J. Mitchell for
+           contributing.
+- TW #3688 CMake sets the C++ standard
+           Thanks to Kalle Kietäväinen for contributing.
+- TW #3742 The build ignores commit signatures in git log
+           Thanks to Karl for contributing.
+- Builds with GCC 13 and GCC 17
+           Thanks to Sam James and Matt Turner for contributing.
+- CMake 3.10 or later is required, and CMake 4 works
+- Termux (Android) builds as Linux
+
+Completions and documentation
+- TW #3068 Fish completion fixed, and contexts are completed
+           Thanks to Michal Koutný and Saúl Nogueras for contributing.
+- TW #3131 #3133 Completion in zsh and fish no longer runs hooks
+           Thanks to Steve Dondley for contributing.
+- vim highlights options it was missing in .taskrc
+           Thanks to Dominik Rehák for contributing.
+- TW #3467 #3510 #3511 #3526 #3665 Man pages: limit, modified, status, the DUE
+           tag, a line missing from task-color, recurrence abbreviations
+           Thanks to Andonome, Sebastian Carlos, Denis Zh. and Tomas Babej for
+           contributing.
+- Man page: how waiting tasks are shown, stored and exported
+- Bugs go to github.com/linuxcaffe/taskwarrior-2.x/issues
+
+------ old releases ------------------------------
+
+2.6.2 (2022-03-16) - 7400e6ed6ba38358000fd5a30cc31db183294d74
 
 - TW #502  Sequence of IDs doesn't work with attribute "depends"
            Thanks to Andreas Kalex and Reg for reporting.
@@ -174,8 +271,6 @@
 - TW #2580 Importing malformed JSON task crashes TW
            Thanks to bharatvaj for contributing.
 - TW #2581 Config entry with a trailing comment cannot be modified
-
------- old releases ------------------------------
 
 2.5.3 (2021-01-05) - 2f47226f91f0b02f7617912175274d9eed85924f
 
