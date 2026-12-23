@@ -62,7 +62,11 @@ void handleRecurrence ()
   // Look at all tasks and find any recurring ones.
   for (auto& t : tasks)
   {
-    if (t.getStatus () == Task::recurring)
+    // A template without 'recur' isn't ours: the recurrence-overhaul hooks and
+    // Taskwarrior 2.7 make those, and create their instances. Leave it alone, or it
+    // stops every report, and is deleted if it has no due date.
+    if (t.getStatus () == Task::recurring &&
+        t.get ("recur") != "")
     {
       // Generate a list of due dates for this recurring task, regardless of
       // the mask.
