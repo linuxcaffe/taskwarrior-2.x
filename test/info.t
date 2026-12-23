@@ -43,6 +43,7 @@ class TestInfoCommand(TestCase):
     def setUp(self):
         """Executed before each test in the class"""
         self.t = Task()
+        self.t.config("recurrence.rules", "0")   # The older recurrence
 
     def test_missing_info(self):
         """Verify bad filter yields error"""

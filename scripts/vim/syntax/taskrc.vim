@@ -162,6 +162,7 @@ syn match taskrcGoodKey '^\s*\Vrecurrence='he=e-1
 syn match taskrcGoodKey '^\s*\Vrecurrence.confirmation='he=e-1
 syn match taskrcGoodKey '^\s*\Vrecurrence.indicator='he=e-1
 syn match taskrcGoodKey '^\s*\Vrecurrence.limit='he=e-1
+syn match taskrcGoodKey '^\s*\Vrecurrence.rules='he=e-1
 syn match taskrcGoodKey '^\s*\Vregex='he=e-1
 syn match taskrcGoodKey '^\s*\Vreport.\S\{-}.\(description\|columns\|context\|labels\|sort\|filter\|dateformat\|annotations\)='he=e-1
 syn match taskrcGoodKey '^\s*\Vreserved.lines='he=e-1

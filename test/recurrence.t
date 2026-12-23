@@ -43,6 +43,7 @@ class TestRecurrenceSorting(TestCase):
     def setUpClass(cls):
         """Executed once before any test in the class"""
         cls.t = Task()
+        cls.t.config("recurrence.rules", "0")   # The older recurrence
         cls.t.config("report.asc.columns",  "id,recur,description")
         cls.t.config("report.asc.sort",     "recur+")
         cls.t.config("report.asc.filter",   "status:pending")
@@ -72,6 +73,7 @@ class TestRecurrenceDisabled(TestCase):
     def setUp(self):
         """Executed before each test in the class"""
         self.t = Task()
+        self.t.config("recurrence.rules", "0")   # The older recurrence
 
     def test_reccurence_disabled(self):
         """
@@ -94,6 +96,7 @@ class TestRecurrenceLimit(TestCase):
     def setUp(self):
         """Executed before each test in the class"""
         self.t = Task()
+        self.t.config("recurrence.rules", "0")   # The older recurrence
 
     def test_recurrence_limit(self):
         """Verify that rc.recurrence.limit is obeyed"""
@@ -109,6 +112,7 @@ class TestRecurrenceDistantWait(TestCase):
     def setUp(self):
         """Executed before each test in the class"""
         self.t = Task()
+        self.t.config("recurrence.rules", "0")   # The older recurrence
 
     def test_wait_more_than_68_years_after_due(self):
         """A wait far beyond due carries into each instance (no 32-bit wrap)"""
@@ -136,6 +140,7 @@ class TestRecurrenceWeekdays(TestCase):
     def setUp(self):
         """Executed before each test in the class"""
         self.t = Task()
+        self.t.config("recurrence.rules", "0")   # The older recurrence
 
     def test_recurrence_weekdays(self):
         """Verify that 'recur:weekdays' skips weekends"""
@@ -163,6 +168,7 @@ class TestRecurrenceUntil(TestCase):
     def setUp(self):
         """Executed before each test in the class"""
         self.t = Task()
+        self.t.config("recurrence.rules", "0")   # The older recurrence
 
     def test_recurrence_until(self):
         """Verify that an 'until' date terminates recurrence"""
@@ -196,6 +202,7 @@ class TestRecurrenceTasks(TestCase):
     def setUp(self):
         """Executed before each test in the class"""
         self.t = Task()
+        self.t.config("recurrence.rules", "0")   # The older recurrence
         self.t("add simple")
         self.t("add complex due:today recur:daily")
 
@@ -243,6 +250,7 @@ class TestBug972(TestCase):
     def setUp(self):
         """972: Executed before each test in the class"""
         self.t = Task()
+        self.t.config("recurrence.rules", "0")   # The older recurrence
 
     def test_interpretation_of_seven(self):
         """Bug 972: A recurrence period of "7" is interpreted as "7s", not "7d"
@@ -256,6 +264,7 @@ class TestDeletionRecurrence(TestCase):
     def setUp(self):
         """Executed before each test in the class"""
         self.t = Task()
+        self.t.config("recurrence.rules", "0")   # The older recurrence
 
     def test_delete_parent(self):
         """Delete a parent with child tasks"""
@@ -282,6 +291,7 @@ class TestAppendPrependRecurrence(TestCase):
     def setUp(self):
         """Executed before each test in the class"""
         self.t = Task()
+        self.t.config("recurrence.rules", "0")   # The older recurrence
 
     def test_append_propagate(self):
         """Append and propagate"""
@@ -304,6 +314,7 @@ class TestNoDueDate(TestCase):
     def setUp(self):
         """Executed before each test in the class"""
         self.t = Task()
+        self.t.config("recurrence.rules", "0")   # The older recurrence
 
     def test_no_due_date(self):
         """Look for an error when adding a recurring task with no due date"""
@@ -315,6 +326,7 @@ class TestBug932(TestCase):
     def setUp(self):
         """Executed before each test in the class"""
         self.t = Task()
+        self.t.config("recurrence.rules", "0")   # The older recurrence
         self.t.config("report.id_pri_proj.columns", "id,priority,project")
         self.t.config("report.id_pri_proj.labels", "ID,P,Proj")
 
@@ -343,6 +355,7 @@ class TestBug932(TestCase):
 class TestBug955(TestCase):
     def setUp(self):
         self.t = Task()
+        self.t.config("recurrence.rules", "0")   # The older recurrence
 
         self.t("add foo due:now recur:1day")
         code, out, err = self.t("ls")
@@ -402,6 +415,7 @@ class TestUpgradeToRecurring(TestCase):
     def setUp(self):
         """Executed before each test in the class"""
         self.t = Task()
+        self.t.config("recurrence.rules", "0")   # The older recurrence
 
     def test_upgrade(self):
         """Upgrade task to recurring"""
@@ -420,6 +434,7 @@ class TestRecurrenceNotification(TestCase):
     def setUp(self):
         """Executed before each test in the class"""
         self.t = Task()
+        self.t.config("recurrence.rules", "0")   # The older recurrence
 
     def test_notification(self):
         """Test notification on task creation"""
@@ -436,6 +451,7 @@ class BaseTestBug360(TestCase):
     def setUp(self):
         """Executed before each test in the class"""
         self.t = Task()
+        self.t.config("recurrence.rules", "0")   # The older recurrence
         self.t("add foo due:tomorrow recur:daily")
         # This command forces a handleRecurrence() call to generate synthetic tasks.
         self.t("ls")
@@ -512,6 +528,7 @@ class TestBug649(TestCase):
     def setUp(self):
         """Executed before each test in the class"""
         self.t = Task()
+        self.t.config("recurrence.rules", "0")   # The older recurrence
 
     def test_delete_recurring_immediately(self):
         """649: Verify that recurring tasks cannot be immediately marked completed"""
@@ -524,6 +541,7 @@ class TestBugC001(TestCase):
     def setUp(self):
         """Executed before each test in the class"""
         self.t = Task()
+        self.t.config("recurrence.rules", "0")   # The older recurrence
 
     def test_id_increment(self):
         """C001: Verify that entering two consecutive recurring tasks increments reported ID"""
@@ -534,6 +552,7 @@ class TestBug839(TestCase):
     def setUp(self):
         """Executed before each test in the class"""
         self.t = Task()
+        self.t.config("recurrence.rules", "0")   # The older recurrence
 
     def test_recurrence_value_mapping(self):
         """839: Verify that importing a legacy recurrence value is ok"""
@@ -555,6 +574,7 @@ class TestPeriod(TestCase):
     def setUp(self):
         """Executed before each test in the class"""
         self.t = Task()
+        self.t.config("recurrence.rules", "0")   # The older recurrence
 
     def test_recurrence_periods(self):
        """Verify recurrence period special-case support
@@ -636,6 +656,7 @@ class TestBugAnnual(TestCase):
     def setUp(self):
         """Executed before each test in the class"""
         self.t = Task()
+        self.t.config("recurrence.rules", "0")   # The older recurrence
 
     def test_annual_creep(self):
         """Verify 'annual' recurring tasks don't creep"""
@@ -692,6 +713,7 @@ class TestTemplatesWithoutRecur(TestCase):
     def setUp(self):
         """Templates of recurrence-overhaul and Taskwarrior 2.7 have no 'recur'"""
         self.t = Task()
+        self.t.config("recurrence.rules", "0")   # The older recurrence
         new = dict(status="recurring", entry="20200101T000000Z", r="1w", rlast="1")
         self.t("import -", input=json.dumps([
             dict(new, description="by due", type="period", ranchor="due", due="20200101T000000Z"),

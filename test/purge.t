@@ -38,6 +38,7 @@ from basetest import Task, TestCase
 class TestDelete(TestCase):
     def setUp(self):
         self.t = Task()
+        self.t.config("recurrence.rules", "0")   # The older recurrence
 
     def test_add_delete_purge(self):
         """Verify that add/delete/purge successfully purges a task"""

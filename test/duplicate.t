@@ -72,6 +72,7 @@ class TestDuplication2(TestCase):
     def setUp(self):
         """Executed before each test in the class"""
         self.t = Task()
+        self.t.config("recurrence.rules", "0")   # The older recurrence
 
     def test_duplication_recurrence(self):
         """Verify that recurring tasks are properly duplicated"""

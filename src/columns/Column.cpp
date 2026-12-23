@@ -29,6 +29,7 @@
 #include <algorithm>
 #include <set>
 #include <Context.h>
+#include <Recurrence.h>
 #include <ColDepends.h>
 #include <ColDescription.h>
 #include <ColDue.h>
@@ -146,6 +147,36 @@ void Column::factory (std::map <std::string, Column*>& all)
   c = new ColumnWait ();           all[c->_name] = c;
 
   Column::uda (all);
+
+  // The attributes of recurrence.  If they are defined as UDAs, either recurrence-overhaul did
+  // that, in the same way, or the user has their own, which stays as it is.
+  for (const auto& name : Recurrence::attributes ())
+  {
+    if (all.find (name) != all.end ())
+      continue;
+
+    if (name == "rend")
+      c = new ColumnUDADate ();
+    else
+      c = new ColumnUDAString ();
+
+    static const std::map <std::string, std::string> labels {
+      {"r",          "Recurrence"},
+      {"type",       "Recurrence type"},
+      {"ranchor",    "Counts from"},
+      {"rlast",      "Last instance"},
+      {"rend",       "Recurrence end"},
+      {"rwait",      "Template wait"},
+      {"rscheduled", "Template scheduled"},
+      {"runtil",     "Template until"},
+      {"rtemplate",  "Template"},
+      {"rindex",     "Instance"}};
+
+    c->_name  = name;
+    c->_label = labels.at (name);
+    c->_uda   = false;
+    all[name] = c;
+  }
 }
 
 ////////////////////////////////////////////////////////////////////////////////

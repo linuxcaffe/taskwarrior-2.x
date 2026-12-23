@@ -29,6 +29,7 @@
 
 #include <string>
 #include <map>
+#include <set>
 #include <vector>
 #include <cstddef>
 
@@ -42,6 +43,9 @@ public:
   static std::string dateFormat;
   static std::string::size_type minimumMatchLength;
   static std::map <std::string, std::string> attributes;
+
+  // Attributes that are common words: alone, they are not DOM references ('1.r' is).
+  static std::set <std::string> words;
 
   enum class Type { uuid, number, hex,
                     string,

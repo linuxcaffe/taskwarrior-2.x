@@ -192,6 +192,7 @@ int CmdShow::execute (std::string& output)
     " recurrence.confirmation"
     " recurrence.indicator"
     " recurrence.limit"
+    " recurrence.rules"
     " regex"
     " reserved.lines"
     " row.padding"

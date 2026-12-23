@@ -95,7 +95,8 @@ std::string configurationDefaults =
   "# affected,blank,context,default,edit,filter,footnote,header,label,new-id,new-uuid,override,project,recur,special,sync\n"
   "verbose=affected,blank,context,edit,header,footnote,label,new-id,project,special,sync,override,recur\n"
   "confirmation=1                                 # Confirmation on delete, big changes\n"
-  "recurrence=1                                   # Enable recurrence\n"
+  "recurrence=1                                   # Enable the older recurrence, by 'recur'\n"
+  "recurrence.rules=1                             # Enable recurrence, by 'r'\n"
   "recurrence.confirmation=prompt                 # Confirmation for propagating changes among recurring tasks (yes/no/prompt)\n"
   "allow.empty.filter=1                           # An empty filter gets a warning and requires confirmation\n"
   "indent.annotation=2                            # Indent spaces for annotations\n"
@@ -740,6 +741,8 @@ int Context::run ()
   {
     hooks.onLaunch ();
     rc = dispatch (output);
+    if (tdb2.changed ())
+      recurrence.spawn ();
     tdb2.commit ();           // Harmless if called when nothing changed.
     hooks.onExit ();          // No chance to update data.
 
@@ -1199,6 +1202,12 @@ void Context::staticInitialization ()
     Task::attributes[col.first] = col.second->type ();
     Lexer::attributes[col.first] = col.second->type ();
   }
+
+  // 'project:r' and 'task type' are about the words.
+  Lexer::words.clear ();
+  for (const std::string name : {"r", "type"})
+    if (! Recurrence::isUsersOwn (name))
+      Lexer::words.insert (name);
 
   Task::urgencyProjectCoefficient     = config.getReal ("urgency.project.coefficient");
   Task::urgencyActiveCoefficient      = config.getReal ("urgency.active.coefficient");

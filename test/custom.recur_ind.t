@@ -39,6 +39,7 @@ class TestCustomRecurIndicator(TestCase):
     def setUp(self):
         """Executed before each test in the class"""
         self.t = Task()
+        self.t.config("recurrence.rules", "0")   # The older recurrence
 
     def test_recurrence_indicator(self):
         """Add a recurring and non-recurring task, look for the indicator."""

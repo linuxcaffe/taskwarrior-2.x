@@ -77,6 +77,9 @@ public:
   time_t after (time_t) const;
   time_t offset (time_t, int sign) const;
 
+  // The calendar months of a period that is nothing else, or 0.
+  long long months () const { return _node || _days || _seconds ? 0 : _months; }
+
   // Whether both are the same period, however they were typed (monthly, 1mo, P1M).
   bool samePeriod (const RecurRule&) const;
 

@@ -362,12 +362,14 @@ bool getDOM (const std::string& name, const Task* task, Variant& value)
       }
       else if (column->type () == "duration" || canonical == "recur")
       {
-        auto period = ref->get (canonical);
+        auto period = canonical == "recur" ? ref->recurs () : ref->get (canonical);
 
         Duration iso;
         std::string::size_type cursor = 0;
         if (iso.parse (period, cursor))
           value = Variant (iso.toTime_t (), Variant::type_duration);
+        else if (canonical == "recur" && period != "")
+          value = Variant (period);          // A position rule, such as m:2tue
         else
           value = Variant (Duration (ref->get (canonical)).toTime_t (), Variant::type_duration);
       }

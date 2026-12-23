@@ -37,6 +37,20 @@
 #include <utf8.h>
 
 ////////////////////////////////////////////////////////////////////////////////
+// Old durations show in the ISO form, rules as they were typed.
+static std::string howOften (const Task& task)
+{
+  if (task.has ("recur"))
+    return Duration (task.get ("recur")).formatISO ();
+
+  auto rule = task.recurs ();
+  if (rule == "" && task.is_instance ())
+    return Context::getContext ().config.get ("recurrence.indicator");
+
+  return rule;
+}
+
+////////////////////////////////////////////////////////////////////////////////
 ColumnRecur::ColumnRecur ()
 {
   _name       = "recur";
@@ -63,12 +77,13 @@ void ColumnRecur::setStyle (const std::string& value)
 void ColumnRecur::measure (Task& task, unsigned int& minimum, unsigned int& maximum)
 {
   minimum = maximum = 0;
-  if (task.has (_name))
+  auto often = howOften (task);
+  if (often != "")
   {
     if (_style == "default" ||
         _style == "duration")
     {
-      minimum = maximum = Duration (task.get (_name)).formatISO ().length ();
+      minimum = maximum = utf8_width (often);
     }
     else if (_style == "indicator")
     {
@@ -84,11 +99,12 @@ void ColumnRecur::render (
   int width,
   Color& color)
 {
-  if (task.has (_name))
+  auto often = howOften (task);
+  if (often != "")
   {
     if (_style == "default" ||
         _style == "duration")
-      renderStringRight (lines, width, color, Duration (task.get (_name)).formatISO ());
+      renderStringRight (lines, width, color, often);
 
     else if (_style == "indicator")
       renderStringRight (lines, width, color, Context::getContext ().config.get ("recurrence.indicator"));

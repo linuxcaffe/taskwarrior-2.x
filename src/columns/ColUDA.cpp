@@ -47,7 +47,9 @@ static std::string udaIndicator (const std::string& name, const std::string& val
   if (indicator == "")
     indicator = config.get ("uda." + name + ".indicator");
   if (indicator == "")
-    indicator = "U";
+    indicator = name == "rtemplate" ? config.get ("recurrence.indicator")
+              : name == "rwait"     ? "W"
+              :                       "U";
 
   return indicator;
 }

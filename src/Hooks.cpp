@@ -369,6 +369,18 @@ std::vector <std::string> Hooks::list () const
 }
 
 ////////////////////////////////////////////////////////////////////////////////
+// Whether recurrence-overhaul makes the recurring tasks here.  With rc.hooks=off as well: its own
+// commands run that way, and so do clients that want to read without side effects.
+bool Hooks::hasRecurrence () const
+{
+  for (const auto& script : scripts ("on-exit"))
+    if (Path (script).name ().find ("recurrence") != std::string::npos)
+      return true;
+
+  return false;
+}
+
+////////////////////////////////////////////////////////////////////////////////
 std::vector <std::string> Hooks::scripts (const std::string& event) const
 {
   std::vector <std::string> matching;

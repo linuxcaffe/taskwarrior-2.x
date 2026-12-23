@@ -564,6 +564,7 @@ and on all other clients (this is not the default):
   recurrence=off
 
 This is a workaround to avoid a recurrence bug that duplicates recurring tasks.
+It is only about tasks with 'recur', not those with 'r'; see RECURRENCE.
 
 .TP
 .B task <filter> tags
@@ -786,8 +787,9 @@ Specifies High, Medium, Low and no priority for a task.
 Specifies the due-date of a task.
 
 .TP
-.B recur:<frequency>
-Specifies the frequency of a recurrence of a task.
+.B r:<rule>
+Makes the task recur, by a period (r:2w, r:1mo) or on calendar dates (r:m:2tue).
+See RECURRENCE. 'recur:' is another word for it.
 
 .TP
 .B scheduled:<ready-date>
@@ -1158,7 +1160,8 @@ task ... due:juhannus
 .SS FREQUENCIES
 Recurrence periods. Taskwarrior supports several ways of specifying the
 .I frequency
-of recurring tasks. Note that frequencies can be abbreviated.
+of recurring tasks. Months and years are calendar ones. For rules such as the
+second Tuesday of the month, see RECURRENCE.
 
 .RS
 .TP
@@ -1197,6 +1200,74 @@ Every year or a number of years.
 biannual, biyearly, 2yr
 Every two years.
 .RE
+
+.SH RECURRENCE
+A task with a rule and a due date (or, without one, a scheduled date) recurs:
+
+  task add Pay the rent r:1mo due:2027-01-31 wait:due-5d
+
+That makes a
+.I template,
+which holds the rule, and its first
+.I instance,
+the task to work on. When that is completed, deleted, or expires, the next one
+appears. There is one at a time. 'task recurring' shows both.
+
+.TP
+.B r:<rule>
+The rule. A period: 3d, 2w, 1mo, quarterly, 1y, P1M. A month is a calendar month,
+so a series from January 31 goes on at February 28 and March 31. Or calendar dates:
+.br
+  r:w:mon,thu     every Monday and Thursday
+.br
+  r:m:2tue        the second Tuesday of the month
+.br
+  r:m:-1          the last day of the month
+.br
+  r:m:lbd         its last business day
+.br
+  r:m/3:1         the first day of every third month
+.br
+  r:y:04-12       every April 12
+.br
+The date moves to the first one on or after it that suits the rule.
+
+.TP
+.B type:period|chain
+Which date the next instance gets. With 'period', the default, it is the next one of
+the series, whenever the last was completed. With 'chain', it is the period after the
+last was completed; a month is 30 days then. 'type:c' will do.
+
+.TP
+.B rend:<date>
+No instances after this date.
+
+.TP
+.B wait: scheduled: until:
+On a template, these are kept as offsets from the date that it counts from (rwait,
+rscheduled and runtil), and give each instance its own. 'wait:due-1mo' is kept as it
+is. 'wait:someday' parks the whole series. 'until' lets an instance expire, not the
+series; missed ones that have expired already are skipped. A chain takes no 'until'.
+
+.PP
+A template can be changed like any task, and its open instance follows if that is about
+recurrence. Moving its date starts the series there, at number 1; another period starts
+from the open instance. 'rlast:N' on the template picks another number. Changes to an
+instance stay with that instance.
+
+A template goes on counting from the date that it was made with: due, or scheduled if
+it had no due date then. If one of those is given a due date later, each instance is
+due as long after its scheduled date.
+
+To end a series, delete the template, or give it 'rend'.
+
+An instance that is made on two machines has the same UUID on both, so there is no
+need to make them on one machine only.
+
+.SS The older recurrence
+Tasks that were made with 'recur' before version 2.7 go on as they were, and
+the settings 'recurrence', 'recurrence.limit' and 'recurrence.confirmation' are about those. If the
+recurrence-overhaul hook is installed, tasks with 'r' are left to that.
 
 .SH CONTEXT
 Context is a user-defined query, which is automatically applied to all commands

@@ -37,6 +37,7 @@ from basetest import Task, TestCase
 class TestRecurrenceProblems(TestCase):
     def setUp(self):
         self.t = Task()
+        self.t.config("recurrence.rules", "0")   # The older recurrence
 
     def test_recurring_due_removal(self):
         """Removing due from a recurring task causes date wrapping"""

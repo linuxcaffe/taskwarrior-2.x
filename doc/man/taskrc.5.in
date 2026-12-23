@@ -496,8 +496,14 @@ shows A for a task with user:alice, and ? for one with user:bob.
 .RE
 
 .TP
+.B recurrence.rules=1
+Controls whether tasks with 'r' recur (see RECURRENCE in task(1)), and whether 'recur'
+is another word for that. With "0", 'recur' makes the older kind of recurring task,
+and 'r' has no meaning. Defaults to "1".
+
+.TP
 .B recurrence=1
-Controls whether recurrence is enabled, and whether recurring tasks continue to
+Controls whether the older kind of recurring tasks, those with 'recur', continue to
 generate new task instances. Defaults to "1".
 
 If you are syncing multiple clients, then it is advised that you set 'recurrence=1'

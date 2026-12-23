@@ -24,6 +24,7 @@ add_library (task STATIC CLI2.cpp CLI2.h
                   legacy.cpp
                   nag.cpp
                   recur.cpp
+                  Recurrence.cpp Recurrence.h
                   rules.cpp
                   sort.cpp
                   util.cpp util.h)

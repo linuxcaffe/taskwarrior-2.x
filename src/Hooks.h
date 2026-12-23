@@ -42,6 +42,7 @@ public:
   void onAdd (Task&) const;
   void onModify (const Task&, Task&) const;
   std::vector <std::string> list () const;
+  bool hasRecurrence () const;
 
 private:
   std::vector <std::string> scripts (const std::string&) const;

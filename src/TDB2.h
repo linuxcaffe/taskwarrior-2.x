@@ -112,6 +112,8 @@ public:
   void set_location (const std::string&);
   void add (Task&, bool add_to_backlog = true);
   void modify (Task&, bool add_to_backlog = true);
+  void store (Task&, bool);
+  bool changed () const;
   void purge (Task&);
   void commit ();
   void get_changes (std::vector <Task>&);
@@ -140,11 +142,12 @@ public:
 
 private:
   void gather_changes ();
-  void update (Task&, const bool, const bool addition = false);
+  void update (Task&, const bool, const bool addition = false, const bool quiet = false);
   bool verifyUniqueUUID (const std::string&);
   void show_diff (const std::string&, const std::string&, const std::string&);
   void revert_undo (std::vector <std::string>&, std::string&, std::string&, std::string&, std::string&);
-  void revert_pending (std::vector <std::string>&, const std::string&, const std::string&);
+  int consequential (const std::vector <std::string>&);
+  void revert_pending (std::vector <std::string>&, const std::string&, const std::string&, bool quiet = false);
   void revert_completed (std::vector <std::string>&, std::vector <std::string>&, const std::string&, const std::string&);
   void revert_backlog (std::vector <std::string>&, const std::string&, const std::string&, const std::string&);
 

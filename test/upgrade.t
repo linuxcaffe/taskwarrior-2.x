@@ -38,6 +38,7 @@ from basetest import Task, TestCase
 class TestUpgrade(TestCase):
     def setUp(self):
         self.t = Task()
+        self.t.config("recurrence.rules", "0")   # The older recurrence
 
     def test_upgrade_to_recurring(self):
         """Upgrade a task to recurring"""

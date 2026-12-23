@@ -132,7 +132,7 @@ class TestExportCommand(TestCase):
         self.assertTimestamp(self.export(1)['scheduled'])
 
     def test_export_recur(self):
-        self.t('1 modify recur:daily due:today')
+        self.t('1 modify recur:daily due:today rc.recurrence.rules:0')
         self.assertString(self.export(1)['recur'], "daily")
 
     def test_export_project(self):

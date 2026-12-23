@@ -244,7 +244,7 @@ static void colorizeOverdue (Task& task, const Color& base, Color& c, bool merge
 ////////////////////////////////////////////////////////////////////////////////
 static void colorizeRecurring (Task& task, const Color& base, Color& c, bool merge)
 {
-  if (task.has ("recur"))
+  if (task.has ("recur") || task.is_template () || task.is_instance ())
     applyColor (base, c, merge);
 }
 

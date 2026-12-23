@@ -39,6 +39,7 @@ static const unsigned int uuid_min_length = 8;
 std::string Lexer::dateFormat = "";
 std::string::size_type Lexer::minimumMatchLength = 3;
 std::map <std::string, std::string> Lexer::attributes;
+std::set <std::string> Lexer::words;
 
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -1194,37 +1195,25 @@ bool Lexer::isDOM (std::string& token, Lexer::Type& type)
     _cursor = checkpoint;
 
   // [prefix]attribute (bounded)
-  if (isOneOf (attributes, false, true))
+  if (isOneOf (attributes, false, true) &&
+      ! words.count (_text.substr (marker, _cursor - marker)))
   {
     token = _text.substr (marker, _cursor - marker);
     type = Lexer::Type::dom;
     return true;
   }
 
-  // [prefix]attribute. (unbounded)
-  if (isOneOf (attributes, false, false))
+  // [prefix]attribute.element: a 'date' has those.  Names can begin alike (r, rend), so
+  // each is tried with its dot.
+  for (const auto& attribute : attributes)
   {
-    if (isLiteral (".", false, false))
-    {
-      std::string attribute = _text.substr (checkpoint, _cursor - checkpoint - 1);
-
-      // if attribute type is 'date', then it has sub-elements.
-      if (attributes[attribute] == "date" &&
-          isOneOf ({"year", "month", "day",
-                    "week", "weekday",
-                    "julian",
-                    "hour", "minute", "second"}, false, true))
-      {
-        token = _text.substr (marker, _cursor - marker);
-        type = Lexer::Type::dom;
-        return true;
-      }
-
-      _cursor = checkpoint;
-    }
-
-    // Lookahead: !<alpha>
-    else if (! unicodeLatinAlpha (_text[marker]))
+    if (attribute.second == "date" &&
+        isLiteral (attribute.first, false, false) &&
+        isLiteral (".",             false, false) &&
+        isOneOf ({"year", "month", "day",
+                  "week", "weekday",
+                  "julian",
+                  "hour", "minute", "second"}, false, true))
     {
       token = _text.substr (marker, _cursor - marker);
       type = Lexer::Type::dom;
@@ -1233,6 +1222,22 @@ bool Lexer::isDOM (std::string& token, Lexer::Type& type)
 
     _cursor = checkpoint;
   }
+
+  // [prefix]attribute (unbounded)
+  if (isOneOf (attributes, false, false))
+  {
+    // Lookahead: !<alpha>
+    if (_text[_cursor] != '.'                  &&
+        ! unicodeLatinAlpha (_text[marker])    &&
+        ! unicodeLatinAlpha (_text[_cursor]))
+    {
+      token = _text.substr (marker, _cursor - marker);
+      type = Lexer::Type::dom;
+      return true;
+    }
+  }
+
+  _cursor = checkpoint;
 
   // [prefix]annotations.
   if (isLiteral ("annotations", true,  false) &&

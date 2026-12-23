@@ -248,6 +248,7 @@ class TestBug697(TestCase):
     def setUp(self):
         """Executed before each test in the class"""
         self.t = Task()
+        self.t.config("recurrence.rules", "0")   # The older recurrence
 
     @unittest.expectedFailure
     def test_blocking_to_recurring(self):

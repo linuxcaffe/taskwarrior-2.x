@@ -10,6 +10,15 @@ Everything in 2.6.4, and:
   Thursday, Nov20, Apr1'27. The nice.* settings change the wording.
 - Date UDAs have the formats of the other date columns: age, relative, countdown,
   nice, ...
+- Recurrence by rules, as the recurrence-overhaul hook gives it to 2.6, on the same data:
+  r:1mo is a calendar month, r:m:2tue the second Tuesday, type:chain counts from when the
+  last one was done. A template has one open instance at a time, and can be changed
+  afterwards. 'recur:' is another word for 'r:' now. See RECURRENCE in 'man task'.
+  - Tasks that already have 'recur' go on as they were.
+  - Where the hook is installed, the work is left to it.
+  - An instance made on two machines has the same UUID, so that a sync makes it one.
+  - One 'undo' takes back a change and the instance that it led to.
+  - recurrence.rules=0 switches it off.
 - 'add' and 'modify' refuse a wait date after the due, scheduled or until date, and an
   until date in the past, or before the due or scheduled date. 'wait:someday' is always
   allowed, and 'import' only warns. Tasks that already have such dates can still be modified.

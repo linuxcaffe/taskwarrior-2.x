@@ -39,6 +39,7 @@
 #include <Lexer.h>
 #ifdef PRODUCT_TASKWARRIOR
 #include <Context.h>
+#include <Recurrence.h>
 #include <Pig.h>
 #endif
 #include <Duration.h>
@@ -299,6 +300,37 @@ void Task::remove (const std::string& name)
 
   if (isAnnotationAttr (name))
     --annotation_count;
+}
+
+////////////////////////////////////////////////////////////////////////////////
+// Recurrence by 'r', as opposed to the older kind, which has 'recur', 'mask' and 'parent'.
+bool Task::is_template () const
+{
+  return getStatus () == Task::recurring && get ("recur") == "";
+}
+
+////////////////////////////////////////////////////////////////////////////////
+bool Task::is_instance () const
+{
+  return get ("rtemplate") != "";
+}
+
+////////////////////////////////////////////////////////////////////////////////
+// How often a task recurs, of either kind: its 'recur', or the 'r' of its template.
+std::string Task::recurs () const
+{
+  if (has ("recur"))
+    return get ("recur");
+
+  if (is_template ())
+    return get ("r");
+
+  Task parent;
+  if (is_instance () &&
+      Context::getContext ().tdb2.pending.get (get ("rtemplate"), parent))
+    return parent.get ("r");
+
+  return "";
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -1419,13 +1451,13 @@ bool Task::hasTag (const std::string& tag) const
 #endif
     if (tag == "ACTIVE")    return has ("start");
     if (tag == "SCHEDULED") return has ("scheduled");
-    if (tag == "CHILD")     return has ("parent") || has ("template"); // 2017-01-07: Deprecated in 2.6.0
-    if (tag == "INSTANCE")  return has ("template") || has ("parent");
+    if (tag == "CHILD")     return has ("parent") || has ("template") || is_instance (); // 2017-01-07: Deprecated in 2.6.0
+    if (tag == "INSTANCE")  return has ("template") || has ("parent") || is_instance ();
     if (tag == "UNTIL")     return has ("until");
     if (tag == "ANNOTATED") return hasAnnotations ();
     if (tag == "TAGGED")    return getTagCount() > 0;
-    if (tag == "PARENT")    return has ("mask") || has ("last");       // 2017-01-07: Deprecated in 2.6.0
-    if (tag == "TEMPLATE")  return has ("last") || has ("mask");
+    if (tag == "PARENT")    return has ("mask") || has ("last") || is_template (); // 2017-01-07: Deprecated in 2.6.0
+    if (tag == "TEMPLATE")  return has ("last") || has ("mask") || is_template ();
     if (tag == "WAITING")   return is_waiting ();
     if (tag == "PENDING")   return getStatus () == Task::pending;
     if (tag == "COMPLETED") return getStatus () == Task::completed;
@@ -1780,8 +1812,9 @@ void Task::validate (bool applyDefault /* = true */)
   else if (! has ("status") || get ("status") == "")
     status = Task::pending;
 
-  // Default to 'periodic' type recurrence.
+  // Default to 'periodic' type recurrence.  Those with 'r' have 'type'.
   if (status == Task::recurring &&
+      get ("r") == ""           &&
       (! has ("rtype") || get ("rtype") == ""))
   {
     set ("rtype", "periodic");
@@ -2397,6 +2430,36 @@ void Task::modify (modType type, bool text_required /* = false */)
         // 'value' requires eval.
         std::string name  = a.attribute ("canonical");
         std::string value = a.attribute ("value");
+
+        // 'recur' is another word for 'r', but for tasks that recur the older way.
+        if (name == "recur" &&
+            Recurrence::isRecurR (*this))
+        {
+          Lexer::dequote (value);
+          set ("r", Recurrence::fromRecur (value));
+          if (value != "")
+            given_text["recur"] = value;
+          mods = true;
+          continue;
+        }
+
+        // A template keeps these as offsets: clearing the date clears that.
+        if (name == "wait" || name == "scheduled" || name == "until")
+        {
+          given_text[name] = value;
+          Lexer::dequote (given_text[name]);
+
+          auto offset = 'r' + name;
+          if (given_text[name] == ""   &&
+              Recurrence::enabled ()   &&
+              is_template ()           &&
+              get (offset) != "")
+          {
+            set (offset, "");
+            mods = true;
+          }
+        }
+
         if (value == ""     ||
             value == "''"   ||
             value == "\"\"")

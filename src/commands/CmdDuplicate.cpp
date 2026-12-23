@@ -89,6 +89,15 @@ int CmdDuplicate::execute (std::string&)
           << '\n';
     }
 
+    // The same for an instance of a template.
+    else if (dup.is_instance ())
+    {
+      dup.remove ("rtemplate");
+      dup.remove ("rindex");
+      std::cout << format ("Note: task {1} was a recurring task.  The duplicated task is not.", task.identifier ())
+          << '\n';
+    }
+
     // When duplicating a parent task, create a new parent task.
     else if (dup.getStatus () == Task::recurring)
     {

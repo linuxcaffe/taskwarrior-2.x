@@ -178,6 +178,7 @@ class TestUUIDuplicates(TestCase):
     def setUp(self):
         """Executed before each test in the class"""
         self.t = Task()
+        self.t.config("recurrence.rules", "0")   # The older recurrence
 
     def test_uuid_duplicates(self):
         """Verify that duplicating tasks, and recurring tasks do no create duplicates UUIDs"""

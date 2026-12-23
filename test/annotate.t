@@ -221,6 +221,7 @@ class TestAnnotationWrapping(TestCase):
 class TestAnnotationPropagation(TestCase):
     def setUp(self):
         self.t = Task()
+        self.t.config("recurrence.rules", "0")   # The older recurrence
 
     def test_annotate_nothing(self):
         """Test that an error is produced when annotating no tasks"""

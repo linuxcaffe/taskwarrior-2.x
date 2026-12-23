@@ -34,6 +34,7 @@
 #include <stdlib.h>
 #include <signal.h>
 #include <Context.h>
+#include <Recurrence.h>
 #include <Color.h>
 #include <Datetime.h>
 #include <Table.h>
@@ -674,12 +675,23 @@ static void refuseMisorderedDates (
 // Add the new task to the appropriate file.
 void TDB2::add (Task& task, bool add_to_backlog /* = true */)
 {
+  auto& recurrence = Context::getContext ().recurrence;
+
+  // A task that recurs becomes a template.  It may count from a default date.
+  auto defaults = add_to_backlog;
+  if (add_to_backlog && Recurrence::wantsTemplate (task))
+  {
+    task.validate (true);
+    recurrence.adding (task);
+    defaults = false;
+  }
+
   refuseMisorderedDates (task, true);
 
   // Ensure the task is consistent, and provide defaults if necessary.
   // bool argument to validate() is "applyDefault". Pass add_to_backlog through
   // in order to not apply defaults to synchronized tasks.
-  task.validate (add_to_backlog);
+  task.validate (defaults);
   auto undecided = refuseMisorderedDates (task, true);
   std::string uuid = task.get ("uuid");
 
@@ -691,33 +703,66 @@ void TDB2::add (Task& task, bool add_to_backlog /* = true */)
   // Only locally-added tasks trigger hooks.  This means that tasks introduced
   // via 'sync' do not trigger hooks.
   if (add_to_backlog)
+  {
     Context::getContext ().hooks.onAdd (task);
+
+    // In case it's a hook that gave it 'r'.
+    if (Recurrence::wantsTemplate (task))
+      recurrence.adding (task);
+  }
 
   refuseMisorderedDates (task, undecided, true);
 
   update (task, add_to_backlog, true);
+
+  if (add_to_backlog)
+    recurrence.added (task);
 }
 
 ////////////////////////////////////////////////////////////////////////////////
 void TDB2::modify (Task& task, bool add_to_backlog /* = true */)
 {
+  auto& recurrence = Context::getContext ().recurrence;
+
+  // Get the unmodified task as reference, so that recurrence and the hooks can compare.
+  std::string uuid = task.get ("uuid");
+  Task original;
+  if (add_to_backlog && get (uuid, original))
+    recurrence.changing (original, task);
+
   auto undecided = refuseMisorderedDates (task, false);
 
   // Ensure the task is consistent.
   task.validate (false);
-  std::string uuid = task.get ("uuid");
 
-  // Get the unmodified task as reference, so the hook can compare.
   if (add_to_backlog)
   {
-    Task original;
-    get (uuid, original);
     Context::getContext ().hooks.onModify (original, task);
+
+    // In case it's a hook that gave it 'r'.
+    if (original.get ("r") == "" && Recurrence::wantsTemplate (task))
+      recurrence.changing (original, task);
   }
 
   refuseMisorderedDates (task, undecided, false);
 
   update (task, add_to_backlog);
+
+  if (add_to_backlog)
+    recurrence.changed (original, task);
+}
+
+////////////////////////////////////////////////////////////////////////////////
+// For what recurrence does by itself: as is, and hooks don't run.
+void TDB2::store (Task& task, bool addition)
+{
+  update (task, true, addition, true);
+}
+
+////////////////////////////////////////////////////////////////////////////////
+bool TDB2::changed () const
+{
+  return pending._dirty || completed._dirty;
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -731,7 +776,8 @@ void TDB2::purge (Task& task)
 void TDB2::update (
   Task& task,
   const bool add_to_backlog,
-  const bool addition /* = false */)
+  const bool addition /* = false */,
+  const bool quiet    /* = false */)
 {
   // Validate to add metadata.
   task.validate (false);
@@ -784,10 +830,11 @@ void TDB2::update (
   }
 
   // Now that a new task has its ID, warn about dates that are out of order.
-  for (const auto& pair : task.misorderedDates (false))
-    Context::getContext ().footnote (format ("Warning: Task {1}'s {2}.",
-                                             taskName (task),
-                                             task.misorderedText (pair)));
+  if (! quiet)
+    for (const auto& pair : task.misorderedDates (false))
+      Context::getContext ().footnote (format ("Warning: Task {1}'s {2}.",
+                                               taskName (task),
+                                               task.misorderedText (pair)));
 
   // Add task to backlog.
   if (add_to_backlog)
@@ -857,10 +904,29 @@ void TDB2::revert ()
   std::string when;
   std::string current;
   std::string prior;
+
+  // What recurrence did by itself goes together with the change that led to it.
+  std::vector <std::pair <std::string, std::string>> consequences;
+  auto count = consequential (u);
+  for (int i = 0; i < count; ++i)
+  {
+    revert_undo (u, uuid, when, current, prior);
+    consequences.emplace_back (current, prior);
+  }
+
   revert_undo (u, uuid, when, current, prior);
 
   // Display diff and confirm.
   show_diff (current, prior, when);
+  for (const auto& consequence : consequences)
+  {
+    Task task (consequence.first);
+    if (task.is_instance ())
+      std::cout << format (consequence.second == ""
+                             ? "Instance #{1} of '{2}' will be removed.\n"
+                             : "Instance #{1} of '{2}' will be changed back.\n",
+                           task.get ("rindex"), task.get ("description"));
+  }
   if (! Context::getContext ().config.getBoolean ("confirmation") ||
       confirm ("The undo command is not reversible.  Are you sure you want to revert to the previous state?"))
   {
@@ -906,12 +972,19 @@ void TDB2::revert ()
 
     // Modify other data files accordingly.
     std::vector <std::string> p = pending.get_lines ();
-    revert_pending (p, uuid, prior);
-
     std::vector <std::string> c = completed.get_lines ();
-    revert_completed (p, c, uuid, prior);
-
     std::vector <std::string> b = backlog.get_lines ();
+
+    for (const auto& consequence : consequences)
+    {
+      auto other = Task (consequence.first).get ("uuid");
+      revert_pending (p, other, consequence.second, true);
+      revert_completed (p, c, other, consequence.second);
+      revert_backlog (b, other, consequence.first, consequence.second);
+    }
+
+    revert_pending (p, uuid, prior);
+    revert_completed (p, c, uuid, prior);
     revert_backlog (b, uuid, current, prior);
 
     // Commit.  If processing makes it this far with no exceptions, then we're
@@ -923,6 +996,100 @@ void TDB2::revert ()
   }
   else
     std::cout << "No changes made.\n";
+}
+
+////////////////////////////////////////////////////////////////////////////////
+// How many of the last transactions recurrence made as a consequence of the one before them:
+//   - an instance that was made, and its number in the template's rlast
+//   - an instance, or a template's rlast, that followed a change of the other
+int TDB2::consequential (const std::vector <std::string>& undo_lines)
+{
+  struct Transaction
+  {
+    Task current  {};
+    Task prior    {};
+    bool addition {false};
+    long when     {0};
+  };
+
+  auto lines = undo_lines;
+  auto next = [&] (Transaction& found)
+  {
+    if (lines.size () < 3)
+      return false;
+
+    std::string uuid, when, current, prior;
+    revert_undo (lines, uuid, when, current, prior);
+    found.current  = Task (current);
+    found.addition = prior == "";
+    found.prior    = found.addition ? Task () : Task (prior);
+    found.when     = strtol (when.c_str (), nullptr, 10);
+    return true;
+  };
+
+  auto only = [] (const Transaction& tx, const std::vector <std::string>& names)
+  {
+    auto one = tx.prior;
+    auto other = tx.current;
+    for (const auto& name : names)
+    {
+      one.remove (name);
+      other.remove (name);
+    }
+
+    return ! tx.addition && one == other;
+  };
+
+  // Whether only the template's count changed.
+  auto counted = [&only] (const Transaction& tx)
+  {
+    return tx.current.is_template () &&
+           tx.current.get ("rlast") != tx.prior.get ("rlast") &&
+           only (tx, {"rlast", "modified", "start", "rtype"});
+  };
+
+  Transaction last;
+  Transaction before;
+  if (! next (last))
+    return 0;
+
+  auto count = 0;
+  while (next (before))
+  {
+    auto& a = last.current;
+    auto& b = before.current;
+
+    if (counted (last)  &&  before.addition &&
+        b.get ("rtemplate") == a.get ("uuid") &&
+        b.get ("rindex")    == a.get ("rlast"))
+    {
+      count += 2;
+      if (! next (last))
+        return 0;
+      continue;
+    }
+
+    // The template was changed, and its instance got the dates.
+    auto synced = a.is_instance () && b.is_template () &&
+                  a.get ("rtemplate") == b.get ("uuid") &&
+                  only (last, {"due", "scheduled", "wait", "until", "rindex", "modified"}) &&
+                  (! counted (before) || a.get ("rindex") != last.prior.get ("rindex"));
+
+    // The instance was given another number, and the template that count.
+    auto followed = counted (last) && b.is_instance () &&
+                    b.get ("rtemplate") == a.get ("uuid") &&
+                    b.get ("rindex") == a.get ("rlast") &&
+                    b.get ("rindex") != before.prior.get ("rindex");
+
+    if (! last.addition && ! before.addition &&
+        std::abs (last.when - before.when) <= 1 &&
+        (synced || followed))
+      ++count;
+
+    break;
+  }
+
+  return count;
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -968,7 +1135,8 @@ void TDB2::revert_undo (
 void TDB2::revert_pending (
   std::vector <std::string>& p,
   const std::string& uuid,
-  const std::string& prior)
+  const std::string& prior,
+  bool quiet /* = false */)
 {
   std::string uuid_att = "uuid:\"" + uuid + '"';
 
@@ -983,12 +1151,14 @@ void TDB2::revert_pending (
       if (prior != "")
       {
         *task = prior;
-        std::cout << STRING_TDB2_REVERTED << '\n';
+        if (! quiet)
+          std::cout << STRING_TDB2_REVERTED << '\n';
       }
       else
       {
         p.erase (task);
-        std::cout << "Task removed.\n";
+        if (! quiet)
+          std::cout << "Task removed.\n";
       }
 
       break;

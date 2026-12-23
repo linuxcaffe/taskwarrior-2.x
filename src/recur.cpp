@@ -51,6 +51,8 @@
 // child tasks need to be generated to fill gaps.
 void handleRecurrence ()
 {
+  Context::getContext ().recurrence.beforeReport ();
+
   // Recurrence can be disabled.
   // Note: This is currently a workaround for TD-44, TW-1520.
   if (! Context::getContext ().config.getBoolean ("recurrence"))

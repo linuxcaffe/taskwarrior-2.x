@@ -206,6 +206,7 @@ class TestStatusFormats(TestCase):
     def setUpClass(cls):
         """Executed once before any test in the class"""
         cls.t = Task()
+        cls.t.config("recurrence.rules", "0")   # The older recurrence
         cls.t.config("report.xxx.columns", "id,status")
         cls.t.config("verbose",            "nothing")
 
@@ -251,6 +252,7 @@ class TestRecurringAttributeFormats(TestCase):
     def setUpClass(cls):
         """Executed once before any test in the class"""
         cls.t = Task()
+        cls.t.config("recurrence.rules", "0")   # The older recurrence
         cls.t.config("report.xxx.columns", "id")
         cls.t.config("verbose",            "nothing")
 

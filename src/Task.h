@@ -125,6 +125,9 @@ public:
   static bool isAnnotationAttr (const std::string&);
 #endif
   bool is_waiting () const;
+  bool is_template () const;
+  bool is_instance () const;
+  std::string recurs () const;
 
   status getStatus () const;
   void setStatus (status);
@@ -183,6 +186,9 @@ public:
 
   // The dates that ::modify changed, i.e. those the command line gave.
   std::set <std::string> given_dates {};
+
+  // What the command line gave for wait, scheduled, until and recur, before it was evaluated.
+  std::map <std::string, std::string> given_text {};
 #endif
 
   std::string diff (const Task& after) const;

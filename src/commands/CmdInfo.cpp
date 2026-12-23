@@ -30,6 +30,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include <Context.h>
+#include <Recurrence.h>
 #include <Filter.h>
 #include <Datetime.h>
 #include <Duration.h>
@@ -177,11 +178,12 @@ int CmdInfo::execute (std::string& output)
     }
 
     // recur
-    if (task.has ("recur"))
+    auto rule = task.recurs ();
+    if (rule != "")
     {
       row = view.addRow ();
       view.set (row, 0, "Recurrence");
-      view.set (row, 1, task.get ("recur"));
+      view.set (row, 1, rule);
     }
 
     // parent
@@ -383,7 +385,10 @@ int CmdInfo::execute (std::string& output)
       if (Context::getContext ().columns.find (att) != Context::getContext ().columns.end ())
       {
         Column* col = Context::getContext ().columns[att];
-        if (col->is_uda ())
+        auto recurs = Recurrence::attributes ();
+        if (col->is_uda () ||
+            (std::find (recurs.begin (), recurs.end (), att) != recurs.end () &&
+             ! (att == "r" && rule != "")))
         {
           auto value = task.get (att);
           if (value != "")

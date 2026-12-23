@@ -33,6 +33,7 @@
 #include <Task.h>
 #include <TDB2.h>
 #include <Hooks.h>
+#include <Recurrence.h>
 #include <FS.h>
 #include <CLI2.h>
 #include <Timer.h>
@@ -96,6 +97,7 @@ public:
   Configuration                       config              {};
   TDB2                                tdb2                {};
   Hooks                               hooks               {};
+  Recurrence                          recurrence          {};
   bool                                determine_color_use {true};
   bool                                use_color           {true};
   bool                                run_gc              {true};

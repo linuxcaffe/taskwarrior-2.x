@@ -27,6 +27,7 @@
 #include <cmake.h>
 #include <CmdLog.h>
 #include <Context.h>
+#include <Recurrence.h>
 #include <format.h>
 #include <main.h>
 
@@ -52,11 +53,12 @@ int CmdLog::execute (std::string& output)
   // Apply the command line modifications to the new task.
   Task task;
   task.modify (Task::modReplace, true);
-  task.setStatus (Task::completed);
-
   // Cannot log recurring tasks.
-  if (task.has ("recur"))
+  task.setStatus (Task::pending);
+  if (task.has ("recur") || Recurrence::wantsTemplate (task))
     throw std::string ("You cannot log recurring tasks.");
+
+  task.setStatus (Task::completed);
 
   // Cannot log waiting tasks.
   if (task.has ("wait"))
