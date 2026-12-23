@@ -57,7 +57,7 @@ The one-line installer (Linux builds into `~/.local` with no sudo; Termux gets a
 curl -fsSL https://raw.githubusercontent.com/linuxcaffe/taskwarrior-2.6/main/install.sh | TASK_REF=2.6-dev bash
 ```
 
-Leave out `TASK_REF=2.6-dev` and you get the 2.6.2 release instead. If a Taskwarrior 3.x is installed, the
+Leave out `TASK_REF=2.6-dev` and you get the latest release, 2.6.3, instead. If a Taskwarrior 3.x is installed, the
 installer offers to replace it, and saves your tasks (`task export`) before removing anything. With
 [awesome-taskwarrior](https://github.com/linuxcaffe/awesome-taskwarrior)'s `tw`, the same thing is
 `tw -I taskwarrior`.
