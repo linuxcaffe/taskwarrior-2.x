@@ -37,7 +37,10 @@ completions and tests. It never adds a new setting, command or flag, changes a d
 that scripts read, or changes the data files.
 
 New features wait for **2.7**, which uses the same data files, so 2.7 and 2.6 machines can share
-tasks. A new data format would be **2.8**.
+tasks, with one condition: **recurring tasks made by 2.7 need the
+[recurrence-overhaul hook](https://github.com/linuxcaffe/tw-recurrence_overhaul-hook), 3.3.0 or later, on every
+2.6 machine**, or `recurrence=no` in its `.taskrc`. With neither, such a task stops every report in 2.6.2 and
+2.6.3, and is deleted if it has only a scheduled date. A new data format would be **2.8**.
 
 ## How it's tested
 
