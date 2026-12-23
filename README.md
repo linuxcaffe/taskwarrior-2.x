@@ -18,8 +18,20 @@ own test suite, including the tests that came with those fixes.
 
 ## This branch: 2.7
 
-`2.7-dev` is the start of 2.7: new features, on the same data files as 2.6. So far:
+`2.7-dev` is what 2.7 will be: new features, on the same data files as 2.6. So far:
 
+- **Recurrence that works like you do.** Built in, with no hook:
+
+  ```bash
+  task add Pay the rent    r:1mo due:2027-01-31 wait:due-5d    # Jan 31, Feb 28, Mar 31...
+  task add Team meeting    r:m:2tue due:2027-01-12             # the second Tuesday
+  task add Water the ferns r:3d type:chain due:tomorrow        # three days after you last did
+  ```
+
+  There's one open instance at a time, and finishing it makes the next. A series can be changed afterwards, one
+  `undo` takes back a completion and what it led to, and two machines that make the same instance end up with
+  one task. Tasks with the older `recur` go on as they were; `task convert` shows what they would become, and
+  asks. All of it is under RECURRENCE in `man task`.
 - **A symbol for each value of a UDA.** `uda.user.alice.indicator=A` shows A in the `user.indicator` column for
   `user:alice`. Other values show `uda.user.indicator`, as before. 2.6 accepts the setting and ignores it.
 - **Dates as people say them.** `due.nice` in a report's columns shows Yesterday, Today, Tomorrow 3pm, Thursday,
@@ -29,6 +41,25 @@ own test suite, including the tests that came with those fixes.
 - **Dates in order.** `add` and `modify` refuse a wait after the due, scheduled or until date, and an until in the
   past or before the due or scheduled date, where 2.6 warned or said nothing. `wait:someday` always works, `import` only warns, and a task
   that already has such dates can still be changed. The warnings now say which task they are about.
+
+### Sharing tasks with 2.6
+
+2.7 and 2.6 can work on the same tasks, with one condition: **recurring tasks made by 2.7 need the
+[recurrence-overhaul hook](https://github.com/linuxcaffe/tw-recurrence_overhaul-hook), 3.3.0 or later, on every
+2.6 machine.** It gives 2.6 the same recurrence. If you don't want the hook there, set `recurrence=no` in its
+`.taskrc`: with neither, 2.6.2 and 2.6.3 stop every report on such a task, and delete one that has only a scheduled
+date. On 2.7 the hook isn't needed, and from 3.3.0 on it stands aside.
+
+### Try it
+
+On Linux, into `~/.local`, with no sudo:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/linuxcaffe/taskwarrior-2.6/main/install.sh | TASK_REF=2.7-dev bash
+```
+
+Put `TASK_REF=release` there to go back to 2.6.3. It's in daily use here, on a laptop and a phone, but it isn't a
+release yet: back up `~/.task` first.
 
 ## What's in 2.6.3
 
@@ -51,7 +82,7 @@ completions and tests. It never adds a new setting, command or flag, changes a d
 that scripts read, or changes the data files.
 
 New features wait for **2.7**, which uses the same data files, so 2.7 and 2.6 machines can share
-tasks. A new data format would be **2.8**.
+tasks ([with one condition](#sharing-tasks-with-26)). A new data format would be **2.8**.
 
 ## How it's tested
 
@@ -72,7 +103,7 @@ The one-line installer (Linux builds into `~/.local` with no sudo; Termux gets a
 curl -fsSL https://raw.githubusercontent.com/linuxcaffe/taskwarrior-2.6/main/install.sh | bash
 ```
 
-That is the latest release, 2.6.3. For the development build (Linux only), end the line with `TASK_REF=2.6-dev bash`
+That is the latest release, 2.6.3. For the development build (Linux only), end the line with `TASK_REF=2.6-dev bash` (or `2.7-dev`, see above)
 instead of `bash`. If a Taskwarrior 3.x is installed, the installer offers to replace it, and saves your tasks (`task export`) before removing anything. With
 [awesome-taskwarrior](https://github.com/linuxcaffe/awesome-taskwarrior)'s `tw`, the same thing is
 `tw -I taskwarrior`.

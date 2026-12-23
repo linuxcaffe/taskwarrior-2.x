@@ -58,6 +58,34 @@
 #include <format.h>
 
 ////////////////////////////////////////////////////////////////////////////////
+// A column for one of the attributes of recurrence (r, type, rlast...).
+Column* Column::recurrenceColumn (const std::string& name)
+{
+  static const std::map <std::string, std::string> labels {
+    {"r",          "Recurrence"},
+    {"type",       "Recurrence type"},
+    {"ranchor",    "Counts from"},
+    {"rlast",      "Last instance"},
+    {"rend",       "Recurrence end"},
+    {"rwait",      "Template wait"},
+    {"rscheduled", "Template scheduled"},
+    {"runtil",     "Template until"},
+    {"rtemplate",  "Template"},
+    {"rindex",     "Instance"}};
+
+  Column* c;
+  if (name == "rend")
+    c = new ColumnUDADate ();
+  else
+    c = new ColumnUDAString ();
+
+  c->_name  = name;
+  c->_label = labels.at (name);
+  c->_uda   = false;
+  return c;
+}
+
+////////////////////////////////////////////////////////////////////////////////
 // Supports the complete column definition:
 //
 //   <type>[.<format>]
@@ -108,6 +136,10 @@ Column* Column::factory (const std::string& name, const std::string& report)
   else if (Context::getContext ().config.has ("uda." + column_name + ".type"))
     c = Column::uda (column_name);
 
+  // Recurrence, where those aren't UDAs.
+  else if (std::count (Recurrence::attributes ().begin (), Recurrence::attributes ().end (), column_name))
+    c = recurrenceColumn (column_name);
+
   else
     throw format ("Unrecognized column name '{1}'.", column_name);
 
@@ -155,26 +187,7 @@ void Column::factory (std::map <std::string, Column*>& all)
     if (all.find (name) != all.end ())
       continue;
 
-    if (name == "rend")
-      c = new ColumnUDADate ();
-    else
-      c = new ColumnUDAString ();
-
-    static const std::map <std::string, std::string> labels {
-      {"r",          "Recurrence"},
-      {"type",       "Recurrence type"},
-      {"ranchor",    "Counts from"},
-      {"rlast",      "Last instance"},
-      {"rend",       "Recurrence end"},
-      {"rwait",      "Template wait"},
-      {"rscheduled", "Template scheduled"},
-      {"runtil",     "Template until"},
-      {"rtemplate",  "Template"},
-      {"rindex",     "Instance"}};
-
-    c->_name  = name;
-    c->_label = labels.at (name);
-    c->_uda   = false;
+    c = recurrenceColumn (name);
     all[name] = c;
   }
 }

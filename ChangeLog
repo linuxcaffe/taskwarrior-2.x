@@ -2,7 +2,37 @@
 
 2.7.0 -
 
-Everything in 2.6.4, and:
+Everything in 2.6.4, and what follows.
+
+Recurrence is new, and built in: what the recurrence-overhaul hook gives to 2.6, on the
+same data. See RECURRENCE in 'man task'.
+
+    task add Pay the rent    r:1mo due:2027-01-31 wait:due-5d
+    task add Team meeting    r:m:2tue due:2027-01-12
+    task add Water the ferns r:3d type:chain due:tomorrow
+
+- A month is a calendar month. r:m:2tue is the second Tuesday, r:m:lbd the last business
+  day, r:w:mon,thu every Monday and Thursday.
+- type:chain counts from when you did it last. type:period, the default, keeps to the
+  calendar.
+- One instance is open at a time: finishing or deleting it makes the next one. A template
+  can be changed afterwards, and its open instance follows.
+- wait, scheduled and until are offsets, kept as written: wait:due-5d is five days before
+  each due date. wait:someday parks a series, and rend:<date> ends it.
+- 'recur:' is another word for 'r:' now. Tasks that already have 'recur' go on as they
+  were, until 'task convert' makes them new ones: it shows what will change, and then asks.
+- One 'undo' takes back a change and the instance that it led to, or one converted series.
+- The same instance made on two machines has the same UUID, so that a sync makes it one.
+- 'task recurring' shows templates with their instances, waiting ones too.
+- recurrence.rules=0 switches it off.
+
+If you share tasks with Taskwarrior 2.6: it needs recurrence-overhaul 3.3.0 there. Without
+it, set recurrence=no on 2.6.2 and 2.6.3: a new template stops their reports ("The
+recurrence value '' is not valid"), and one without a due date is deleted as expired.
+2.6.4 leaves both alone. Hook 3.3.0 stands aside for 2.7. To an older one, 2.7 leaves the
+work ('task diag' tells), and both machines finishing the same instance makes two of the next.
+
+Also new:
 
 - uda.<name>.<value>.indicator sets the symbol that <name>.indicator shows for one
   value of a UDA. Other values show uda.<name>.indicator, as before.
@@ -10,18 +40,6 @@ Everything in 2.6.4, and:
   Thursday, Nov20, Apr1'27. The nice.* settings change the wording.
 - Date UDAs have the formats of the other date columns: age, relative, countdown,
   nice, ...
-- Recurrence by rules, as the recurrence-overhaul hook gives it to 2.6, on the same data:
-  r:1mo is a calendar month, r:m:2tue the second Tuesday, type:chain counts from when the
-  last one was done. A template has one open instance at a time, and can be changed
-  afterwards. 'recur:' is another word for 'r:' now. See RECURRENCE in 'man task'.
-  - Tasks that already have 'recur' go on as they were.
-  - Hooks get the argument 'recurrence:builtin'. The recurrence-overhaul hook stands aside
-    for it from its next version on; to an older one, the work is left. See 'task diag'.
-  - An instance made on two machines has the same UUID, so that a sync makes it one.
-  - One 'undo' takes back a change and the instance that it led to.
-  - 'task convert' makes the older tasks new ones: it shows what will change, then asks.
-    One 'undo' takes back one series.
-  - recurrence.rules=0 switches it off.
 - 'add' and 'modify' refuse a wait date after the due, scheduled or until date, and an
   until date in the past, or before the due or scheduled date. 'wait:someday' is always
   allowed, and 'import' only warns. Tasks that already have such dates can still be modified.

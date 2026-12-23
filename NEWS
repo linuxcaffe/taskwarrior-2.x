@@ -1,3 +1,51 @@
+New Features in Taskwarrior 2.7.0
+
+  Taskwarrior 2.7 uses the same data files as 2.6. It isn't released yet; this
+  is what it has so far.
+
+  Recurring tasks, done again from the ground up
+
+  - Say when a task comes back, the way you would say it:
+
+      task add Pay the rent    r:1mo due:2027-01-31 wait:due-5d
+      task add Team meeting    r:m:2tue due:2027-01-12
+      task add Water the ferns r:3d type:chain due:tomorrow
+
+    The rent is due on January 31, February 28 and March 31. The meeting is on
+    the second Tuesday of each month. The ferns want water three days after
+    they last got it, not three days after they should have.
+  - There is one of each on your list. Finish it, and the next one appears.
+    After two months away there is one rent to pay next, not a pile.
+  - Change your mind: 'task <id> modify due:...', 'r:2w' or 'wait:due-10d' on
+    the template, and the open task follows. 'wait:someday' parks a series,
+    and 'rend:' ends it.
+  - Finished the wrong one? One 'undo' brings it back, and takes the next one
+    away again.
+  - Recurring tasks that you already have go on as they were. 'task convert'
+    shows what each would become, and asks before it changes anything.
+
+    Do you share tasks with a machine that has Taskwarrior 2.6? Install the
+    recurrence-overhaul hook there first, 3.3.0 or later. Without it, a new
+    recurring task stops the reports of 2.6.2 and 2.6.3, and one with only a
+    scheduled date is deleted.
+
+  Dates and symbols
+
+  - 'due.nice' in a report shows Yesterday, Today, Tomorrow 3pm, Thursday,
+    Nov20 or Apr1'27, for any date column.
+  - Date UDAs can be shown like any other date: age, countdown, relative...
+  - A UDA can have a symbol for each of its values:
+    uda.user.alice.indicator=A.
+  - A wait date after the due date, or an until date before it, is refused when
+    you type it, and the message says why.
+
+  Thanks to everyone who kept Taskwarrior 2 going, and to those who described
+  what recurrence should have been.
+
+New Features in Taskwarrior 2.6.3
+
+  Taskwarrior 2.6.3 has about fifty fixes and no new features. See ChangeLog.
+
 New Features in Taskwarrior 2.6.0
 
   - The logic behind new-uuid verbosity option changed. New-uuid now overrides

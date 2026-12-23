@@ -123,8 +123,12 @@ nothing happens.  If you do not have connectivity, your task changes accumulate
 so that when you next run 'sync' with proper connectivity, the changes are
 properly handled, in the right order.
 
-If you run multiple clients that sync to the same server, you will need to run
-this command on your primary client (the one you use most often):
+Recurring tasks with 'r', new in version 2.7, need nothing special: an instance that
+is made by two clients is one task after a sync.
+
+If you still have recurring tasks with the older 'recur' ('task convert' converts
+them), and multiple clients that sync to the same server, run this command on your
+primary client (the one you use most often):
 
     $ task config recurrence on
 

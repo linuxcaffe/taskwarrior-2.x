@@ -118,6 +118,21 @@ class TestInstances(RulesTestCase):
         for name in ("r", "type", "ranchor", "rlast"):
             self.assertNotIn(name, task)
 
+    def test_recurring_report(self):
+        """Templates with their instances, also those that wait, and the older kind"""
+        self.t("add rent r:1mo due:2030-01-31 wait:due-5d")
+        self.t("add ferns r:3d type:chain due:2030-01-02")
+        self.t("rc.recurrence.rules=0 add older recur:weekly due:2030-01-07 wait:due-1d")
+        self.t("add plain")
+        code, out, err = self.t("recurring")
+        self.assertRegex(out, r"1 +1 .*period +1mo +rent")
+        self.assertRegex(out, r"2 R 1 .* 1mo +rent")
+        self.assertRegex(out, r"3 +1 .*chain +3d +ferns")
+        self.assertRegex(out, r"4 R 1 .* 3d +ferns")
+        self.assertRegex(out, r"P7D +older(.|\n)*P7D +older")
+        self.assertIn("due-5d", out)
+        self.assertNotIn("plain", out)
+
     def test_numbers_with_decimals(self):
         """rindex and rlast were numeric once, in recurrence-overhaul, and stored like 2.000000"""
         parent = str(uuid.uuid4())

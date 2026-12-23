@@ -39,6 +39,7 @@ public:
   static void factory (std::map <std::string, Column*>&);
   static void uda (std::map <std::string, Column*>&);
   static Column* uda (const std::string&);
+  static Column* recurrenceColumn (const std::string&);
 
   Column ();
   virtual ~Column () = default;

@@ -1217,7 +1217,13 @@ That makes a
 which holds the rule, and its first
 .I instance,
 the task to work on. When that is completed, deleted, or expires, the next one
-appears. There is one at a time. 'task recurring' shows both.
+appears. There is one at a time. 'task recurring' shows both, also when the instance
+is waiting.
+
+A chain counts from when you did it last. These want water three days after they
+got it, whenever that was:
+
+  task add Water the ferns r:3d type:chain due:tomorrow
 
 .TP
 .B r:<rule>
@@ -1249,6 +1255,12 @@ last was completed; a month is 30 days then. 'type:c' will do.
 No instances after this date.
 
 .TP
+.B rlast:<n>  rindex:<n>
+The numbers: rindex is that of an instance, from 1, and rlast that of the last one
+that the template made. Taskwarrior keeps them. The rule and the number give the
+date, so 'rlast:7' on a template makes its open instance number 7, with that date.
+
+.TP
 .B wait: scheduled: until:
 On a template, these are kept as offsets from the date that it counts from (rwait,
 rscheduled and runtil), and give each instance its own. 'wait:due-1mo' is kept as it
@@ -1258,7 +1270,7 @@ series; missed ones that have expired already are skipped. A chain takes no 'unt
 .PP
 A template can be changed like any task, and its open instance follows if that is about
 recurrence. Moving its date starts the series there, at number 1; another period starts
-from the open instance. 'rlast:N' on the template picks another number. Changes to an
+from the open instance. Changes to an
 instance stay with that instance.
 
 A template goes on counting from the date that it was made with: due, or scheduled if
