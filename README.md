@@ -18,7 +18,8 @@ own test suite, including the tests that came with those fixes.
 
 ## What's in 2.6.3
 
-2.6.3 is being readied. The `2.6-dev` branch is what it will be, and it is in daily use.
+[Released on 2026-12-22](https://github.com/linuxcaffe/taskwarrior-2.x/releases/tag/v2.6.3). The next 2.6.x grows on
+the `2.6-dev` branch.
 
 - **Bug fixes from upstream.** About fifty fixes made upstream after 2.6.2, picked by hand onto 2.6
   wherever the 2.x code has the same bug. Each one keeps its original commit and author (`cherry picked
@@ -54,11 +55,11 @@ The one-line installer (Linux builds into `~/.local` with no sudo; Termux gets a
 [linuxcaffe/taskwarrior-2.6](https://github.com/linuxcaffe/taskwarrior-2.6):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/linuxcaffe/taskwarrior-2.6/main/install.sh | TASK_REF=2.6-dev bash
+curl -fsSL https://raw.githubusercontent.com/linuxcaffe/taskwarrior-2.6/main/install.sh | bash
 ```
 
-Leave out `TASK_REF=2.6-dev` and you get the latest release, 2.6.3, instead. If a Taskwarrior 3.x is installed, the
-installer offers to replace it, and saves your tasks (`task export`) before removing anything. With
+That is the latest release, 2.6.3. For the development build (Linux only), end the line with `TASK_REF=2.6-dev bash`
+instead of `bash`. If a Taskwarrior 3.x is installed, the installer offers to replace it, and saves your tasks (`task export`) before removing anything. With
 [awesome-taskwarrior](https://github.com/linuxcaffe/awesome-taskwarrior)'s `tw`, the same thing is
 `tw -I taskwarrior`.
 
@@ -86,6 +87,7 @@ database, so keep that file. Bringing it back in with `task import` is being tes
 ## Branches
 
 - `2.6-dev` (default) is the next 2.6.x, and `task --version` says `2.6.N-dev`. Releases are tags `v2.6.N`.
+- `2.7-dev` is where new features go, on top of everything in `2.6-dev`.
 - `develop` and `stable` are upstream's, kept as the source of picks.
 - libshared comes from [linuxcaffe/libshared](https://github.com/linuxcaffe/libshared), branch `2.6`:
   2.6.2's pinned version plus picked fixes.
