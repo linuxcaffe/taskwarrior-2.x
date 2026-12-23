@@ -478,6 +478,24 @@ The character or string to show in the depends.indicator column. Defaults to D.
 The character or string to show in the <uda>.indicator column. Defaults to U.
 
 .TP
+.B uda.<name>.<value>.indicator=
+The character or string to show in the <uda>.indicator column for one value of the
+UDA. A value without one shows uda.<name>.indicator. For example:
+
+.RS
+.RS
+.br
+uda.user.type=string
+.br
+uda.user.indicator=?
+.br
+uda.user.alice.indicator=A
+.RE
+
+shows A for a task with user:alice, and ? for one with user:bob.
+.RE
+
+.TP
 .B recurrence=1
 Controls whether recurrence is enabled, and whether recurring tasks continue to
 generate new task instances. Defaults to "1".

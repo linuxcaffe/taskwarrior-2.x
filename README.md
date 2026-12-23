@@ -16,6 +16,13 @@ This project keeps 2.6 buildable and maintained. It has more than fifty bug fixe
 them picked from upstream's later work, and it builds cleanly on current compilers. It passes Taskwarrior's
 own test suite, including the tests that came with those fixes.
 
+## This branch: 2.7
+
+`2.7-dev` is the start of 2.7: new features, on the same data files as 2.6. So far:
+
+- **A symbol for each value of a UDA.** `uda.user.alice.indicator=A` shows A in the `user.indicator` column for
+  `user:alice`. Other values show `uda.user.indicator`, as before. 2.6 accepts the setting and ignores it.
+
 ## What's in 2.6.3
 
 [Released on 2026-12-22](https://github.com/linuxcaffe/taskwarrior-2.x/releases/tag/v2.6.3). The next 2.6.x grows on

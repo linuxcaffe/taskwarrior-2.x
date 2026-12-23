@@ -1,5 +1,12 @@
 ------ current release ---------------------------
 
+2.7.0 -
+
+Everything in 2.6.4, and:
+
+- uda.<name>.<value>.indicator sets the symbol that <name>.indicator shows for one
+  value of a UDA. Other values show uda.<name>.indicator, as before.
+
 2.6.4 -
 
 - 'udas' and '_udas' list a UDA once when its name, or one of its settings, starts

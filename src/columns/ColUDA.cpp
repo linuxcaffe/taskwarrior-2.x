@@ -35,6 +35,24 @@
 #include <stdlib.h>
 
 ////////////////////////////////////////////////////////////////////////////////
+// The symbol a UDA's .indicator column shows for a value, in order of preference:
+//   rc.uda.<name>.<value>.indicator
+//   rc.uda.<name>.indicator
+//   U
+static std::string udaIndicator (const std::string& name, const std::string& value)
+{
+  auto& config = Context::getContext ().config;
+
+  auto indicator = config.get ("uda." + name + "." + value + ".indicator");
+  if (indicator == "")
+    indicator = config.get ("uda." + name + ".indicator");
+  if (indicator == "")
+    indicator = "U";
+
+  return indicator;
+}
+
+////////////////////////////////////////////////////////////////////////////////
 ColumnUDAString::ColumnUDAString ()
 {
   _name       = "<uda>";     // Gets overwritten at runtime.
@@ -82,10 +100,7 @@ void ColumnUDAString::measure (Task& task, unsigned int& minimum, unsigned int& 
     }
     else if (_style == "indicator")
     {
-      auto indicator = Context::getContext ().config.get ("uda." + _name + ".indicator");
-      if (indicator == "")
-        indicator = "U";
-
+      auto indicator = udaIndicator (_name, task.get (_name));
       minimum = maximum = utf8_width (indicator);
     }
   }
@@ -111,10 +126,7 @@ void ColumnUDAString::render (
     }
     else if (_style == "indicator")
     {
-      auto indicator = Context::getContext ().config.get ("uda." + _name + ".indicator");
-      if (indicator == "")
-        indicator = "U";
-
+      auto indicator = udaIndicator (_name, task.get (_name));
       renderStringRight (lines, width, color, indicator);
     }
   }
@@ -163,10 +175,7 @@ void ColumnUDANumeric::measure (Task& task, unsigned int& minimum, unsigned int&
     }
     else if (_style == "indicator")
     {
-      auto indicator = Context::getContext ().config.get ("uda." + _name + ".indicator");
-      if (indicator == "")
-        indicator = "U";
-
+      auto indicator = udaIndicator (_name, task.get (_name));
       minimum = maximum = utf8_width (indicator);
     }
   }
@@ -188,10 +197,7 @@ void ColumnUDANumeric::render (
     }
     else if (_style == "indicator")
     {
-      auto indicator = Context::getContext ().config.get ("uda." + _name + ".indicator");
-      if (indicator == "")
-        indicator = "U";
-
+      auto indicator = udaIndicator (_name, task.get (_name));
       renderStringRight (lines, width, color, indicator);
     }
   }
@@ -253,10 +259,7 @@ void ColumnUDADate::measure (Task& task, unsigned int& minimum, unsigned int& ma
     }
     else if (_style == "indicator")
     {
-      auto indicator = Context::getContext ().config.get ("uda." + _name + ".indicator");
-      if (indicator == "")
-        indicator = "U";
-
+      auto indicator = udaIndicator (_name, task.get (_name));
       minimum = maximum = utf8_width (indicator);
     }
   }
@@ -291,10 +294,7 @@ void ColumnUDADate::render (
     }
     else if (_style == "indicator")
     {
-      auto indicator = Context::getContext ().config.get ("uda." + _name + ".indicator");
-      if (indicator == "")
-        indicator = "U";
-
+      auto indicator = udaIndicator (_name, task.get (_name));
       renderStringRight (lines, width, color, indicator);
     }
   }
@@ -345,10 +345,7 @@ void ColumnUDADuration::measure (Task& task, unsigned int& minimum, unsigned int
     {
       if (task.has (_name))
       {
-        auto indicator = Context::getContext ().config.get ("uda." + _name + ".indicator");
-        if (indicator == "")
-          indicator = "U";
-
+        auto indicator = udaIndicator (_name, task.get (_name));
         minimum = maximum = utf8_width (indicator);
       }
       else
@@ -373,10 +370,7 @@ void ColumnUDADuration::render (
     }
     else if (_style == "indicator")
     {
-      auto indicator = Context::getContext ().config.get ("uda." + _name + ".indicator");
-      if (indicator == "")
-        indicator = "U";
-
+      auto indicator = udaIndicator (_name, task.get (_name));
       renderStringRight (lines, width, color, indicator);
     }
   }

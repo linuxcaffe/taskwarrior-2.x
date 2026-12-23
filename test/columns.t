@@ -470,6 +470,94 @@ depends     list*             1 2 10
 start       active*           ✓
         """
 
+
+class TestUDAValueIndicators(TestCase):
+    def setUp(self):
+        """uda.<name>.<value>.indicator: a symbol for one value of a UDA"""
+        self.t = Task()
+        self.t.config("verbose", "nothing")
+        self.t.config("report.xxx.sort", "id")
+
+    def uda(self, name, type, **indicators):
+        self.t.config("uda." + name + ".type", type)
+        self.t.config("report.xxx.columns", "id," + name + ".indicator,description")
+        for value, symbol in indicators.items():
+            self.t.config("uda." + name + "." + value + ".indicator", symbol)
+
+    def rows(self, *args):
+        code, out, err = self.t("xxx", *args)
+        return [line.lstrip() for line in out.splitlines() if line]
+
+    def test_value_then_attribute_then_default(self):
+        """A value's own symbol, else the attribute's, else U; nothing without a value"""
+        self.uda("user", "string", djp="B", claude="R")
+        self.t("add one user:djp")
+        self.t("add two user:claude")
+        self.t("add three user:sam")
+        self.t("add four")
+        self.assertEqual(self.rows(), ["1 B one", "2 R two", "3 U three", "4   four"])
+
+        self.t.config("uda.user.indicator", "P")
+        self.assertEqual(self.rows(), ["1 B one", "2 R two", "3 P three", "4   four"])
+
+    def test_empty_value_indicator_falls_back(self):
+        """An empty symbol counts as none"""
+        self.uda("user", "string", djp="")
+        self.t.config("uda.user.indicator", "P")
+        self.t("add one user:djp")
+        self.assertEqual(self.rows(), ["1 P one"])
+
+    def test_widths(self):
+        """The column is as wide as its widest symbol, an emoji two cells"""
+        self.uda("user", "string", djp="\U0001f916", ann="abc")
+        self.t("add one user:djp")
+        self.t("add two user:sam")
+        self.assertEqual(self.rows(), ["1 \U0001f916 one", "2  U two"])
+
+        self.t("add three user:ann")
+        self.assertEqual(self.rows(), ["1  \U0001f916 one", "2   U two", "3 abc three"])
+
+    def test_exact_value(self):
+        """The value is matched whole and with its case, dots and spaces included"""
+        self.uda("user", "string", djp="B")
+        self.t.config("uda.user.a.b.indicator", "D")
+        self.t.config("uda.user.John Smith.indicator", "J")
+        self.t("add one user:DJP")
+        self.t("add two user:djp2")
+        self.t("add three user:a.b")
+        self.t(("add", "four", "user:John Smith"))
+        self.assertEqual(self.rows(), ["1 U one", "2 U two", "3 D three", "4 J four"])
+
+    def test_priority(self):
+        """priority is a UDA too"""
+        self.uda("priority", "string", H="!")
+        self.t.config("report.xxx.labels", "ID,P,Description")
+        self.t("add one priority:H")
+        self.t("add two priority:L")
+        self.assertEqual(self.rows(), ["1 ! one", "2 U two"])
+
+    def test_numeric(self):
+        """Numeric UDAs have value indicators"""
+        self.uda("size", "numeric", **{"3": "B"})
+        self.t("add one size:3")
+        self.t("add two size:4")
+        self.assertEqual(self.rows(), ["1 B one", "2 U two"])
+
+    def test_duration(self):
+        """Duration UDAs have value indicators, by the value as it is stored"""
+        self.uda("est", "duration", P1D="B")
+        self.t("add one est:1day")
+        self.t("add two est:2days")
+        self.assertEqual(self.rows(), ["1 B one", "2 U two"])
+
+    def test_date(self):
+        """Date UDAs have value indicators, by the value as it is stored"""
+        self.uda("seen", "date", **{"1577880000": "B"})
+        self.t("add one seen:1577880000")
+        self.t("add two seen:1577880001")
+        self.assertEqual(self.rows(), ["1 B one", "2 U two"])
+
+
 class TestFeature1061(TestCase):
     def setUp(self):
         """Executed before each test in the class"""
