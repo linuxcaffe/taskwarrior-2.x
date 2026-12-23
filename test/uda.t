@@ -362,6 +362,22 @@ class TestBug1622(TestCase):
         self.assertEqual("PT33M18S\n", out)
 
 
+class TestUDAListedOnce(TestCase):
+    def test_type_in_the_name_or_a_setting(self):
+        """udas and _udas list a UDA once, with 'type' in its name or its other settings"""
+        t = Task()
+        t.config("uda.type.type", "string")
+        t.config("uda.type.label", "Kind")
+        t.config("uda.tool.type", "string")
+        t.config("uda.tool.typewriter.indicator", "T")
+
+        code, out, err = t("_udas")
+        self.assertEqual(sorted(out.split()), ["priority", "tool", "type"])
+
+        code, out, err = t("udas")
+        self.assertIn("3 UDAs defined", out)
+
+
 if __name__ == "__main__":
     from simpletap import TAPTestRunner
     unittest.main(testRunner=TAPTestRunner())

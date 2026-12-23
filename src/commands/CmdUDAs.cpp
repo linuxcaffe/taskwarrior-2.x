@@ -62,11 +62,12 @@ int CmdUDAs::execute (std::string& output)
   std::vector <std::string> udas;
   for (auto& name : Context::getContext ().config)
   {
-    if (name.first.substr (0, 4) == "uda." &&
-        name.first.find (".type") != std::string::npos)
+    if (name.first.substr (0, 4) == "uda.")
     {
+      // Exactly uda.<name>.type: a name or another setting may start with "type" too.
       auto period = name.first.find ('.', 4);
-      if (period != std::string::npos)
+      if (period != std::string::npos &&
+          name.first.substr (period) == ".type")
         udas.push_back (name.first.substr (4, period - 4));
     }
   }
@@ -189,11 +190,12 @@ int CmdCompletionUDAs::execute (std::string& output)
   std::vector <std::string> udas;
   for (auto& name : Context::getContext ().config)
   {
-    if (name.first.substr (0, 4) == "uda." &&
-        name.first.find (".type") != std::string::npos)
+    if (name.first.substr (0, 4) == "uda.")
     {
+      // Exactly uda.<name>.type: a name or another setting may start with "type" too.
       auto period = name.first.find ('.', 4);
-      if (period != std::string::npos)
+      if (period != std::string::npos &&
+          name.first.substr (period) == ".type")
         udas.push_back (name.first.substr (4, period - 4));
     }
   }
