@@ -812,6 +812,13 @@ status:waiting, and 'info' shows its status as "waiting"; it is stored and
 exported as "pending".  When the date is in the past, the task is not considered
 +WAITING and again becomes visible.  The wait date itself is kept.
 
+The dates of a task have an order: 'add' and 'modify' refuse a wait date that is
+after the due, scheduled or until date, and an until date that is in the past, or
+before the due or scheduled date.  To put a task aside whatever its other dates are, use
+wait:someday.  A scheduled date after the due date is allowed, with a warning.
+Tasks that already have such dates, and imported ones, are kept, with a warning,
+and can be modified in any other way.
+
 .TP
 .B depends:<id1,id2 ...>
 Declares this task to be dependent on id1 and id2.  This means that the tasks

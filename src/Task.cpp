@@ -1877,16 +1877,8 @@ void Task::validate (bool applyDefault /* = true */)
   }
 #endif
 
-  // 2) To provide suitable warnings about odd states
-
-  // Date relationships.
-  validate_before ("wait",      "due");
-  validate_before ("entry",     "start");
-  validate_before ("entry",     "end");
-  validate_before ("wait",      "scheduled");
-  validate_before ("scheduled", "start");
-  validate_before ("scheduled", "due");
-  validate_before ("scheduled", "end");
+  // 2) Odd states, such as dates out of order, are TDB2's to report: hooks may yet
+  //    change them.
 
   // 3) To generate errors when the inconsistencies are not fixable
 
@@ -1916,21 +1908,99 @@ void Task::validate (bool applyDefault /* = true */)
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-void Task::validate_before (const std::string& left, const std::string& right)
-{
 #ifdef PRODUCT_TASKWARRIOR
-  if (has (left) &&
-      has (right))
-  {
-    Datetime date_left (get_date (left));
-    Datetime date_right (get_date (right));
+// The dates that are out of order. Only those which the command line may not bring
+// about (strict), or all the ones that deserve a warning.
+//
+// A wait of 'someday' parks a task, whatever its other dates. An until that has passed
+// (now is after it) counts for a task that it would delete, so not for a recurring one,
+// where it ends the series.
+Task::DatePairs Task::misorderedDates (bool strict) const
+{
+  static const DatePairs refused {
+    {"wait",      "due"},
+    {"wait",      "scheduled"},
+    {"wait",      "until"},
+    {"due",       "until"},
+    {"scheduled", "until"}};
 
-    // if date is zero, then it is being removed (e.g. "due: wait:1day")
-    if (date_left > date_right && date_right.toEpoch () != 0)
-      Context::getContext ().footnote (format ("Warning: You have specified that the '{1}' date is after the '{2}' date.", left, right));
-  }
-#endif
+  static const DatePairs odd {
+    {"entry",     "start"},
+    {"entry",     "end"},
+    {"scheduled", "start"},
+    {"scheduled", "due"},
+    {"scheduled", "end"}};
+
+  static const time_t someday = Datetime ("someday").toEpoch ();
+
+  DatePairs found;
+  auto check = [&] (const DatePairs& pairs)
+  {
+    for (const auto& pair : pairs)
+    {
+      // A date that is being removed (e.g. "due: wait:1day") is zero.
+      auto left  = get_date (pair.first);
+      auto right = get_date (pair.second);
+      if (left && right && left > right &&
+          ! (pair.first == "wait" && left >= someday))
+        found.push_back (pair);
+    }
+  };
+
+  check (refused);
+  if (! strict)
+    check (odd);
+  else if (get_date ("until") &&
+           get_date ("until") < dateOrNow ("now") &&
+           ! has ("recur") &&
+           (getStatus () == Task::pending || getStatus () == Task::waiting))
+    found.push_back ({"now", "until"});
+
+  return found;
 }
+
+////////////////////////////////////////////////////////////////////////////////
+time_t Task::dateOrNow (const std::string& name) const
+{
+  return name == "now" ? time (nullptr) : get_date (name);
+}
+
+////////////////////////////////////////////////////////////////////////////////
+// "'wait' date (2027-02-02 00:00:00) is after its 'due' date (2027-02-01 00:00:00)"
+std::string Task::misorderedText (const std::pair <std::string, std::string>& pair) const
+{
+  auto dateformat = Context::getContext ().config.get ("dateformat.info");
+  if (dateformat == "")
+    dateformat = Context::getContext ().config.get ("dateformat");
+
+  if (pair.first == "now")
+    return format ("'{1}' date ({2}) is in the past",
+                   pair.second,
+                   Datetime (get_date (pair.second)).toString (dateformat));
+
+  return format ("'{1}' date ({2}) is after its '{3}' date ({4})",
+                 pair.first,
+                 Datetime (get_date (pair.first)).toString (dateformat),
+                 pair.second,
+                 Datetime (get_date (pair.second)).toString (dateformat));
+}
+
+////////////////////////////////////////////////////////////////////////////////
+// Whether to wait for the hooks before judging two dates:
+// - both on one day, at least one of them without a time: a hook may give it one
+// - an until in the past, with a due or scheduled date: a hook may make this a series that
+//   began in the past, and the until relative to each date
+bool Task::hooksMayReorder (const std::pair <std::string, std::string>& pair) const
+{
+  if (pair.first == "now" && (get_date ("due") || get_date ("scheduled")))
+    return true;
+
+  Datetime left  (dateOrNow (pair.first));
+  Datetime right (dateOrNow (pair.second));
+  return left.sameDay (right) &&
+         (left == left.startOfDay () || right == right.startOfDay ());
+}
+#endif
 
 ////////////////////////////////////////////////////////////////////////////////
 // Encode values prior to serialization.
@@ -2311,6 +2381,9 @@ void Task::modify (modType type, bool text_required /* = false */)
 
   // Need this for later comparison.
   auto originalStatus = getStatus ();
+  std::map <std::string, std::string> originalDates;
+  for (const auto& name : {"wait", "scheduled", "due", "until"})
+    originalDates[name] = get (name);
 
   std::string text = "";
   bool mods = false;
@@ -2456,6 +2529,10 @@ void Task::modify (modType type, bool text_required /* = false */)
   }
   else if (! mods && text_required)
     throw std::string ("Additional text must be provided.");
+
+  for (const auto& [name, value] : originalDates)
+    if (get (name) != value)
+      given_dates.insert (name);
 
   // Modifying completed/deleted tasks generates a message, if the modification
   // does not change status.

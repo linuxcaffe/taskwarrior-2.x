@@ -29,7 +29,9 @@
 
 #include <vector>
 #include <map>
+#include <set>
 #include <string>
+#include <utility>
 #include <stdio.h>
 #include <time.h>
 #include <JSON.h>
@@ -171,6 +173,16 @@ public:
 #ifdef PRODUCT_TASKWARRIOR
   enum modType {modReplace, modPrepend, modAppend, modAnnotate};
   void modify (modType, bool text_required = false);
+
+  // Date order: pairs of date attributes, where the first is after the second.
+  typedef std::vector <std::pair <std::string, std::string>> DatePairs;
+  DatePairs misorderedDates (bool) const;
+  std::string misorderedText (const std::pair <std::string, std::string>&) const;
+  time_t dateOrNow (const std::string&) const;
+  bool hooksMayReorder (const std::pair <std::string, std::string>&) const;
+
+  // The dates that ::modify changed, i.e. those the command line gave.
+  std::set <std::string> given_dates {};
 #endif
 
   std::string diff (const Task& after) const;
@@ -183,7 +195,6 @@ private:
   void parseJSON (const std::string&);
   void parseJSON (const json::object*);
   void parseLegacy (const std::string&);
-  void validate_before (const std::string&, const std::string&);
   const std::string encode (const std::string&) const;
   const std::string decode (const std::string&) const;
   const std::string tag2Attr (const std::string&) const;

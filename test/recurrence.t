@@ -112,7 +112,9 @@ class TestRecurrenceDistantWait(TestCase):
 
     def test_wait_more_than_68_years_after_due(self):
         """A wait far beyond due carries into each instance (no 32-bit wrap)"""
-        self.t("add parked due:2026-11-01 wait:2099-01-01 recur:weekly")
+        # 'add' refuses this order of dates since 2.7; 2.6 may have stored it.
+        self.t("import -", input=json.dumps([dict(description="parked", status="recurring", recur="weekly",
+               entry="20261031T000000Z", due="20261101T040000Z", wait="20990101T050000Z")]))
         code, out, err = self.t("status:waiting export")
         instances = [t for t in json.loads(out) if "parent" in t]
         self.assertGreater(len(instances), 1)

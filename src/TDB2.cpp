@@ -614,13 +614,73 @@ void TDB2::set_location (const std::string& location)
 }
 
 ////////////////////////////////////////////////////////////////////////////////
+// What to call a task in a message: its ID, or else the start of its UUID. Hooks return
+// a task without its ID.
+static std::string taskName (const Task& task)
+{
+  auto id = task.id ? task.id : Context::getContext ().tdb2.id (task.get ("uuid"));
+  return id ? format (id) : task.identifier (true);
+}
+
+////////////////////////////////////////////////////////////////////////////////
+static std::string misorderedError (
+  const Task& task,
+  const std::pair <std::string, std::string>& pair,
+  bool addition)
+{
+  auto text = task.misorderedText (pair);
+  std::string hint = pair.first == "wait" ? " To put a task aside, use wait:someday." : "";
+  return addition ? format ("The task was not added: its {1}.{2}", text, hint)
+                  : format ("Nothing was changed: task {1}'s {2}.{3}", taskName (task), text, hint);
+}
+
+////////////////////////////////////////////////////////////////////////////////
+// Dates that the command line put in an impossible order are refused, before any hook
+// runs. Tasks that got such dates another way (2.6, import, sync) can still be changed.
+//
+// Returns the pairs that can't be judged until hooks have run.
+static Task::DatePairs refuseMisorderedDates (const Task& task, bool addition)
+{
+  Task::DatePairs undecided;
+  for (const auto& pair : task.misorderedDates (true))
+  {
+    if (task.given_dates.count (pair.first) ||
+        task.given_dates.count (pair.second))
+    {
+      if (! task.hooksMayReorder (pair))
+        throw misorderedError (task, pair, addition);
+
+      undecided.push_back (pair);
+    }
+  }
+
+  return undecided;
+}
+
+////////////////////////////////////////////////////////////////////////////////
+// Once hooks have run: an order that they didn't put right is refused as well. One that
+// they brought about is not the user's doing, and gets a warning.
+static void refuseMisorderedDates (
+  const Task& task,
+  const Task::DatePairs& undecided,
+  bool addition)
+{
+  for (const auto& pair : task.misorderedDates (true))
+    if (std::find (undecided.begin (), undecided.end (), pair) != undecided.end ())
+      throw misorderedError (task, pair, addition);
+}
+
+////////////////////////////////////////////////////////////////////////////////
 // Add the new task to the appropriate file.
 void TDB2::add (Task& task, bool add_to_backlog /* = true */)
 {
+  refuseMisorderedDates (task, true);
+
   // Ensure the task is consistent, and provide defaults if necessary.
   // bool argument to validate() is "applyDefault". Pass add_to_backlog through
   // in order to not apply defaults to synchronized tasks.
   task.validate (add_to_backlog);
+  auto undecided = refuseMisorderedDates (task, true);
   std::string uuid = task.get ("uuid");
 
   // If the tasks are loaded, then verify that this uuid is not already in
@@ -633,12 +693,16 @@ void TDB2::add (Task& task, bool add_to_backlog /* = true */)
   if (add_to_backlog)
     Context::getContext ().hooks.onAdd (task);
 
+  refuseMisorderedDates (task, undecided, true);
+
   update (task, add_to_backlog, true);
 }
 
 ////////////////////////////////////////////////////////////////////////////////
 void TDB2::modify (Task& task, bool add_to_backlog /* = true */)
 {
+  auto undecided = refuseMisorderedDates (task, false);
+
   // Ensure the task is consistent.
   task.validate (false);
   std::string uuid = task.get ("uuid");
@@ -650,6 +714,8 @@ void TDB2::modify (Task& task, bool add_to_backlog /* = true */)
     get (uuid, original);
     Context::getContext ().hooks.onModify (original, task);
   }
+
+  refuseMisorderedDates (task, undecided, false);
 
   update (task, add_to_backlog);
 }
@@ -716,6 +782,12 @@ void TDB2::update (
     undo.add_line ("new " + task.composeF4 () + '\n');
     undo.add_line ("---\n");
   }
+
+  // Now that a new task has its ID, warn about dates that are out of order.
+  for (const auto& pair : task.misorderedDates (false))
+    Context::getContext ().footnote (format ("Warning: Task {1}'s {2}.",
+                                             taskName (task),
+                                             task.misorderedText (pair)));
 
   // Add task to backlog.
   if (add_to_backlog)

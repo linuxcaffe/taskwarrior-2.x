@@ -10,6 +10,10 @@ Everything in 2.6.4, and:
   Thursday, Nov20, Apr1'27. The nice.* settings change the wording.
 - Date UDAs have the formats of the other date columns: age, relative, countdown,
   nice, ...
+- 'add' and 'modify' refuse a wait date after the due, scheduled or until date, and an
+  until date in the past, or before the due or scheduled date. 'wait:someday' is always
+  allowed, and 'import' only warns. Tasks that already have such dates can still be modified.
+- The warnings about dates that are out of order name the task, and show the dates.
 
 2.6.4 -
 

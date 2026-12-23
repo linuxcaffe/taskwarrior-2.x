@@ -26,6 +26,9 @@ own test suite, including the tests that came with those fixes.
   Nov20 or Apr1'27, for any date column. The `nice.*` settings change the wording. 2.6 refuses a report that uses it,
   so on machines that share a `.taskrc` with 2.6, keep it in a file of their own.
 - **Date UDAs have every date format:** `relative`, `countdown`, `age` and the rest, not only the plain date.
+- **Dates in order.** `add` and `modify` refuse a wait after the due, scheduled or until date, and an until in the
+  past or before the due or scheduled date, where 2.6 warned or said nothing. `wait:someday` always works, `import` only warns, and a task
+  that already has such dates can still be changed. The warnings now say which task they are about.
 
 ## What's in 2.6.3
 
