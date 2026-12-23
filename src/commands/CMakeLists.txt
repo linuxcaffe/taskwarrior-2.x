@@ -42,6 +42,7 @@ set (commands_SRCS Command.cpp        Command.h
                    CmdNews.cpp        CmdNews.h
                    CmdPrepend.cpp     CmdPrepend.h
                    CmdProjects.cpp    CmdProjects.h
+                   CmdConvert.cpp     CmdConvert.h
                    CmdPurge.cpp       CmdPurge.h
                    CmdReports.cpp     CmdReports.h
                    CmdShow.cpp        CmdShow.h

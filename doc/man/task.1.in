@@ -402,6 +402,12 @@ Modifies the existing task with provided information.
 Prepends description text to an existing task. Is affected by the context.
 
 .TP
+.B task <filter> convert
+Converts recurring tasks from before version 2.7, with 'recur', to those with 'r'.
+It shows what becomes of each series, and then asks. Without a filter, it is about
+all of them. See RECURRENCE.
+
+.TP
 .B task <filter> purge
 Permanently removes the specified tasks from the data files. Only
 tasks that are already deleted can be purged. This command has a
@@ -1265,8 +1271,21 @@ An instance that is made on two machines has the same UUID on both, so there is 
 need to make them on one machine only.
 
 .SS The older recurrence
-Tasks that were made with 'recur' before version 2.7 go on as they were, and
-the settings 'recurrence', 'recurrence.limit' and 'recurrence.confirmation' are about those. If a
+Tasks that were made with 'recur' before version 2.7 go on as they were, until you
+convert them:
+
+  task convert
+
+That shows every series first, with its next date, and then asks about each. Answer
+\(oqquit\(cq to change nothing. The latest instance, if it is open, goes on as the one
+of the new template. Older ones that are open become ordinary tasks, and finished ones
+stay as they were. 'until', which ended the series, becomes 'rend'. A month
+is a calendar month now, where '1mo' used to be 30 days, and a series from the 31st
+goes back to the 31st after a short month: where that gives another next date, both
+are shown. One 'undo' takes back one series.
+
+The settings 'recurrence', 'recurrence.limit' and 'recurrence.confirmation' are only
+about tasks that aren't converted. If a
 recurrence-overhaul hook is installed that is too old to know of all this, tasks
 with 'r' are left to that; 'task diag' tells.
 

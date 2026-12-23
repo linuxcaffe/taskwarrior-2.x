@@ -46,7 +46,8 @@
 //
 // The recurrence-overhaul hook gives Taskwarrior 2.6 the same recurrence, on the same data, and
 // where it is installed the work is left to it.  Taskwarrior's older recurrence (recur, mask,
-// parent) is in recur.cpp; the two don't touch each other's tasks.
+// parent) is in recur.cpp; the two don't touch each other's tasks.  'task convert' makes the one of
+// the other.
 //
 // TDB2 calls adding/changing before hooks run, which may refuse the task by throwing, and
 // added/changed once it is stored.  Context calls spawn, before the commit.
@@ -69,6 +70,18 @@ public:
 
   void beforeReport ();
   void spawn ();                                 // The next instance, where there is none
+
+  // A template of the older recurrence, as one with 'r'
+  struct Conversion
+  {
+    Task templ                    {};
+    std::vector <Task> instances  {};            // The open ones, changed
+    std::string problem           {};            // Why it can't be converted
+    std::string text              {};            // What will change
+  };
+
+  Conversion conversion (const Task&) const;
+  void convert (Conversion&);
 
 private:
   struct Dates

@@ -32,7 +32,9 @@
 #include <format.h>
 #include <main.h>
 #include <shared.h>
+#include <algorithm>
 #include <array>
+#include <cmath>
 #include <cstdint>
 #include <cstdlib>
 #include <ctime>
@@ -737,7 +739,8 @@ void Recurrence::changing (const Task& before, Task& after) const
 
   else if (differ (before, after, "r") && ! Recurrence::isUsersOwn ("r") && after.get ("r") != "" &&
            (before.get ("recur") != "" || before.get ("parent") != ""))
-    throw format ("Task {1} recurs the older way, by 'recur'. It can't have 'r' as well.",
+    throw format ("Task {1} recurs the older way, by 'recur'. It can't have 'r' as well.\n"
+                  "  To convert it: task {1} convert",
                   idOrUUID (before));
 
   else if (differ (before, after, "r") && wantsTemplate (after))
@@ -1110,6 +1113,208 @@ Recurrence::Dates Recurrence::dates (
   found.ended = end && when > end;
 
   return found;
+}
+
+////////////////////////////////////////////////////////////////////////////////
+// How long a date is before or after another, in days if it's whole ones by the calendar.
+static std::string offsetBetween (const std::string& ranchor, time_t anchor, time_t when)
+{
+  if (when >= someday ())
+    return "someday";
+
+  auto days = std::lround ((static_cast <double> (when) - anchor) / DAY);
+  auto text = ranchor + (days < 0 ? "-" : "+") + std::to_string (std::labs (days)) + 'd';
+  time_t same;
+  if (applyOffset (text, anchor, same) && same == when)
+    return text;
+
+  return secondsFrom (ranchor, anchor, when);
+}
+
+////////////////////////////////////////////////////////////////////////////////
+// What becomes of a template of the older recurrence, and of its open instances.
+//
+// The older one made every instance up to the next, so several can be open.  The latest goes on as
+// the template's instance; the others have nothing to do with what is next, and become ordinary
+// tasks.  Finished ones stay as they are.
+Recurrence::Conversion Recurrence::conversion (const Task& before) const
+{
+  Conversion found;
+  found.templ = before;
+  auto& task = found.templ;
+  auto& tdb2 = Context::getContext ().tdb2;
+
+  auto recur = before.get ("recur");
+  auto due = before.get_date ("due");
+  if (! due)
+  {
+    found.problem = "it has no due date";
+    return found;
+  }
+
+  for (const auto& names : {TEMPLATE_ONLY, INSTANCE_ONLY})
+    for (const auto& name : names)
+      if (name != "type" && (isUsersOwn (name) || before.get (name) != ""))
+      {
+        found.problem = format ("it would need '{1}', which is in use already", name);
+        return found;
+      }
+
+  // The instances were numbered from 0, in the order of the mask.
+  long count = before.get ("mask").length ();
+  std::vector <std::pair <long, Task>> open;
+  for (const auto& other : tdb2.pending.get_tasks ())
+    if (other.get ("parent") == before.get ("uuid") && ! isFinished (other))
+    {
+      auto number = strtol (other.get ("imask").c_str (), nullptr, 10) + 1;
+      count = std::max (count, number);
+      open.emplace_back (number, other);
+    }
+
+  std::stable_sort (open.begin (), open.end (),
+                    [] (const auto& one, const auto& other) { return one.first < other.first; });
+
+  long index = count;
+  time_t olderNext = due;
+  try
+  {
+    for (const auto& name : OLD)
+      task.remove (name);
+
+    task.set ("r", fromRecur (recur));
+    if (before.get ("type") == "" || ! isUsersOwn ("type"))
+      task.set ("type", "period");
+    task.set ("ranchor", "due");
+    if (before.has ("until"))
+      task.set ("rend", static_cast <long long> (before.get_date ("until")));
+    task.remove ("until");
+    for (const auto& [offset, plain] : OFFSETS)
+      if (task.get (plain) != "")
+      {
+        task.set (offset, offsetBetween ("due", due, task.get_date (plain)));
+        task.remove (plain);
+      }
+
+    checkRule (task);
+    checkDates (task);
+
+    auto rule = RecurRule::parse (task.get ("r"));
+    auto start = rule.nth (due, 1);
+    task.set ("due", static_cast <long long> (start));
+
+    // The rule may give other dates: a month was 30 days to '1mo', and 'monthly' never came back
+    // from the 28th.  So the count goes on from the number whose date is nearest.
+    Datetime date (due);
+    time_t latest = due;
+    for (long i = 0; i < count; ++i)
+    {
+      latest = date.toEpoch ();
+      date = getNextRecurrence (date, recur);
+    }
+    olderNext = date.toEpoch ();
+
+    auto distance = [&] (long n)
+    {
+      return std::llabs (static_cast <long long> (rule.nth (start, static_cast <int> (n))) - latest);
+    };
+    while (index && distance (index + 1) < distance (index))
+      ++index;
+    while (index > 1 && distance (index - 1) < distance (index))
+      --index;
+  }
+  catch (const RecurRuleError& e)
+  {
+    found.problem = format ("recur:{1} can't be a rule: {2}", recur, std::string (e.what ()));
+    return found;
+  }
+  catch (const std::string& message)
+  {
+    found.problem = message;
+    return found;
+  }
+
+  task.set ("rlast", format (static_cast <int> (index)));
+
+  std::string ordinary;
+  auto others = 0;
+  std::string instance;
+  for (auto& [number, other] : open)
+  {
+    for (const auto& name : OLD)
+      other.remove (name);
+
+    if (number == count)
+    {
+      other.set ("rtemplate", before.get ("uuid"));
+      other.set ("rindex", format (static_cast <int> (index)));
+      count = 0;                                 // There can be one
+      instance = format ("Task {1} is its #{2}", idOrUUID (other), static_cast <int> (index)) +
+                 (other.has ("due") ? ", due " + say (other.get_date ("due")) : "") + ".";
+    }
+    else if (++others <= 10)
+      ordinary += (ordinary == "" ? "" : ", ") + idOrUUID (other);
+
+    found.instances.push_back (other);
+  }
+
+  auto next = dates (task, index + 1);
+  if (instance == "" && next.ended)
+  {
+    found.problem = format ("it has ended ({1})", say (before.get_date ("until")));
+    return found;
+  }
+
+  auto& text = found.text;
+  text = format ("  becomes r:{1}, from {2}", task.get ("r"), say (task.get_date ("due")));
+  for (const auto& [offset, plain] : OFFSETS)
+    if (task.get (offset) != "")
+      text += ", " + offset + ':' + task.get (offset);
+  if (task.has ("rend"))
+    text += ", rend:" + Datetime (task.get_date ("rend")).toString ("Y-M-D");
+  text += '\n';
+
+  if (instance != "")
+    text += "  " + instance + '\n';
+
+  if (next.ended)
+    text += "  That is the last one.\n";
+  else if (! next.at.count ("due"))
+  {
+    found.problem = next.problem;
+    return found;
+  }
+  else
+  {
+    auto when = say (next.at["due"]);
+    text += format (instance == "" ? "  #{1} will be made now, due {2}" : "  The next is #{1}, due {2}",
+                    static_cast <int> (index + 1), when) +
+            (when == say (olderNext) ? "" : format (" (it would have been {1})", say (olderNext))) + ".\n";
+  }
+
+  if (others)
+    text += format (others == 1 ? "  1 older one is open, and becomes an ordinary task: "
+                                : "  {1} older ones are open, and become ordinary tasks: ", others) +
+            ordinary + (others > 10 ? ", ..." : "") + '\n';
+
+  return found;
+}
+
+////////////////////////////////////////////////////////////////////////////////
+// Stored in an order that TDB2::consequential knows, so that one undo takes it all back.
+void Recurrence::convert (Conversion& conversion)
+{
+  auto& tdb2 = Context::getContext ().tdb2;
+  auto open = false;
+
+  tdb2.store (conversion.templ, false);
+  for (auto& task : conversion.instances)
+  {
+    open = open || task.is_instance ();
+    tdb2.store (task, false);
+  }
+
+  if (! open)
+    spawnFor (conversion.templ);
 }
 
 ////////////////////////////////////////////////////////////////////////////////

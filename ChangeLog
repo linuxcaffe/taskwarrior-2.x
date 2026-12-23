@@ -19,6 +19,8 @@ Everything in 2.6.4, and:
     for it from its next version on; to an older one, the work is left. See 'task diag'.
   - An instance made on two machines has the same UUID, so that a sync makes it one.
   - One 'undo' takes back a change and the instance that it led to.
+  - 'task convert' makes the older tasks new ones: it shows what will change, then asks.
+    One 'undo' takes back one series.
   - recurrence.rules=0 switches it off.
 - 'add' and 'modify' refuse a wait date after the due, scheduled or until date, and an
   until date in the past, or before the due or scheduled date. 'wait:someday' is always

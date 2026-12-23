@@ -71,6 +71,7 @@
 #include <CmdNews.h>
 #include <CmdPrepend.h>
 #include <CmdProjects.h>
+#include <CmdConvert.h>
 #include <CmdPurge.h>
 #include <CmdReports.h>
 #include <CmdShow.h>
@@ -150,6 +151,7 @@ void Command::factory (std::map <std::string, Command*>& all)
   c = new CmdNews ();               all[c->keyword ()] = c;
   c = new CmdPrepend ();            all[c->keyword ()] = c;
   c = new CmdProjects ();           all[c->keyword ()] = c;
+  c = new CmdConvert ();            all[c->keyword ()] = c;
   c = new CmdPurge ();              all[c->keyword ()] = c;
   c = new CmdReports ();            all[c->keyword ()] = c;
   c = new CmdShow ();               all[c->keyword ()] = c;

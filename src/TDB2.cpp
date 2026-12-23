@@ -926,6 +926,8 @@ void TDB2::revert ()
                              ? "Instance #{1} of '{2}' will be removed.\n"
                              : "Instance #{1} of '{2}' will be changed back.\n",
                            task.get ("rindex"), task.get ("description"));
+    else if (Task (consequence.second).has ("parent"))
+      std::cout << format ("'{1}' will be an instance again, as it was.\n", task.get ("description"));
   }
   if (! Context::getContext ().config.getBoolean ("confirmation") ||
       confirm ("The undo command is not reversible.  Are you sure you want to revert to the previous state?"))
@@ -1048,6 +1050,14 @@ int TDB2::consequential (const std::vector <std::string>& undo_lines)
            only (tx, {"rlast", "modified", "start", "rtype"});
   };
 
+  // Whether an instance of the older recurrence was cut loose from its template.
+  auto converted = [] (const Transaction& tx)
+  {
+    return ! tx.addition &&
+           tx.prior.get ("parent") != "" && tx.current.get ("parent") == "" &&
+           tx.prior.get ("recur")  != "" && tx.current.get ("recur")  == "";
+  };
+
   Transaction last;
   Transaction before;
   if (! next (last))
@@ -1067,6 +1077,24 @@ int TDB2::consequential (const std::vector <std::string>& undo_lines)
       if (! next (last))
         return 0;
       continue;
+    }
+
+    // The older recurrence was converted: first the template, then its open instances.
+    if (converted (last))
+    {
+      auto parent = last.prior.get ("parent");
+      auto instances = 1;
+      while (converted (before) && before.prior.get ("parent") == parent)
+      {
+        ++instances;
+        if (! next (before))
+          return count;
+      }
+
+      if (before.current.get ("uuid") == parent && before.current.is_template () &&
+          before.prior.get ("recur") != "")
+        count += instances;
+      break;
     }
 
     // The template was changed, and its instance got the dates.
