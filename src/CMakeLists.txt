@@ -13,6 +13,7 @@ add_library (task STATIC CLI2.cpp CLI2.h
                   Filter.cpp Filter.h
                   Hooks.cpp Hooks.h
                   Lexer.cpp Lexer.h
+                  RecurRule.cpp RecurRule.h
                   TDB2.cpp TDB2.h
                   Task.cpp Task.h
                   TLSClient.cpp TLSClient.h

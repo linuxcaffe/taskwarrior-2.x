@@ -8,6 +8,7 @@ col_description.t
 dom.t
 eval.t
 lexer.t
+recur_rule.t
 t.t
 taskmod.t
 tdb2.t
