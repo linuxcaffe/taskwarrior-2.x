@@ -118,6 +118,17 @@ class TestInstances(RulesTestCase):
         for name in ("r", "type", "ranchor", "rlast"):
             self.assertNotIn(name, task)
 
+    def test_numbers_with_decimals(self):
+        """rindex and rlast were numeric once, in recurrence-overhaul, and stored like 2.000000"""
+        parent = str(uuid.uuid4())
+        self.put({"description": "foo", "status": "recurring", "uuid": parent, "entry": "20260101T000000Z", "r": "1w",
+                  "type": "period", "ranchor": "due", "rlast": "2.000000", "due": "20300107T050000Z"},
+                 {"description": "foo", "status": "pending", "uuid": str(uuid.uuid4()), "entry": "20260101T000000Z",
+                  "rtemplate": parent, "rindex": "2.000000", "due": "20300114T050000Z"})
+        self.t("rtemplate.any: done")
+        self.assertEqual((self.instance()["rindex"], self.instance()["due"]), ("3", "20300121T050000Z"))
+        self.assertEqual(self.template()["rlast"], "3")
+
     def test_no_attributes_of_the_older_recurrence(self):
         self.t("add foo r:1w due:2030-01-07")
         for task in self.data():

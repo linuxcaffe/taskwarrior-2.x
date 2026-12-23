@@ -126,14 +126,16 @@ static std::string anchorOf (const Task& task)
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-// A whole number, or -1.
+// A whole number, or -1.  Where rindex and rlast were numeric UDAs, they are like 2.000000.
 static long number (const std::string& text)
 {
-  if (text == "" || text.length () > 9 ||
-      text.find_first_not_of ("0123456789") != std::string::npos)
+  auto digits = text.find_first_not_of ("0123456789");
+  if (digits != std::string::npos &&
+      (text[digits] != '.' || text.find_first_not_of ('0', digits + 1) != std::string::npos))
     return -1;
 
-  return strtol (text.c_str (), nullptr, 10);
+  auto whole = text.substr (0, digits);
+  return whole == "" || whole.length () > 9 ? -1 : strtol (whole.c_str (), nullptr, 10);
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -1341,7 +1343,7 @@ time_t Recurrence::lastFinished (const Task& task)
   for (const auto& other : Context::getContext ().tdb2.all_tasks ())
     if (other.get ("rtemplate") == uuid && isFinished (other))
     {
-      auto isLatest = other.get ("rindex") == task.get ("rlast");
+      auto isLatest = number (other.get ("rindex")) == number (task.get ("rlast"));
       if (isLatest && ! latest)
       {
         latest = true;
