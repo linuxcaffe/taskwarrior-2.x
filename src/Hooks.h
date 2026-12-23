@@ -59,6 +59,7 @@ private:
   bool                      _enabled {true};
   int                       _debug   {0};
   std::vector <std::string> _scripts {};
+  mutable int               _recurrence {-1};    // Not known yet
 };
 
 #endif

@@ -58,6 +58,8 @@
 #define STRING_HOOK_ERROR_SAME2      "Hook Error: JSON must be for the same task: {1} != {2}, in hook script: {3}"
 #define STRING_HOOK_ERROR_NOFEEDBACK "Hook Error: Expected feedback from failing hook script: {1}"
 
+static const char* RECURRENCE_ARGUMENT = "recurrence:builtin";
+
 ////////////////////////////////////////////////////////////////////////////////
 void Hooks::initialize ()
 {
@@ -369,15 +371,27 @@ std::vector <std::string> Hooks::list () const
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-// Whether recurrence-overhaul makes the recurring tasks here.  With rc.hooks=off as well: its own
-// commands run that way, and so do clients that want to read without side effects.
+// Whether recurrence-overhaul makes the recurring tasks here.  One that knows that Taskwarrior can
+// do that contains the argument by which it is told so (see ::buildHookScriptArgs), and then stands
+// aside.  An older one doesn't, so it is left to it.  Also with rc.hooks=off: its own commands run
+// that way, and so do clients that want to read without side effects.
 bool Hooks::hasRecurrence () const
 {
-  for (const auto& script : scripts ("on-exit"))
-    if (Path (script).name ().find ("recurrence") != std::string::npos)
-      return true;
+  if (_recurrence == -1)
+  {
+    _recurrence = 0;
+    for (const auto& event : {"on-add", "on-modify", "on-exit"})
+      for (const auto& script : scripts (event))
+      {
+        std::string contents;
+        if (Path (script).name ().find ("recurrence") != std::string::npos &&
+            (! File::read (script, contents) ||
+             contents.find (RECURRENCE_ARGUMENT) == std::string::npos))
+          _recurrence = 1;
+      }
+  }
 
-  return false;
+  return _recurrence == 1;
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -563,6 +577,10 @@ std::vector <std::string>& Hooks::buildHookScriptArgs (std::vector <std::string>
 
   // Taskwarrior version, same as returned by "task --version"
   args.push_back ("version:" + std::string(VERSION));
+
+  // Taskwarrior makes the recurring tasks: recurrence-overhaul must not.
+  if (Context::getContext ().recurrence.active ())
+    args.push_back (RECURRENCE_ARGUMENT);
 
   return args;
 }

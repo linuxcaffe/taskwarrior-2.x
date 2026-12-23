@@ -15,7 +15,8 @@ Everything in 2.6.4, and:
   last one was done. A template has one open instance at a time, and can be changed
   afterwards. 'recur:' is another word for 'r:' now. See RECURRENCE in 'man task'.
   - Tasks that already have 'recur' go on as they were.
-  - Where the hook is installed, the work is left to it.
+  - Hooks get the argument 'recurrence:builtin'. The recurrence-overhaul hook stands aside
+    for it from its next version on; to an older one, the work is left. See 'task diag'.
   - An instance made on two machines has the same UUID, so that a sync makes it one.
   - One 'undo' takes back a change and the instance that it led to.
   - recurrence.rules=0 switches it off.

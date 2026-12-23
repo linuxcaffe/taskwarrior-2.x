@@ -494,6 +494,39 @@ class TestHooks(RulesTestCase):
         [task] = self.data()
         self.assertEqual((task["status"], task["r"]), ("pending", "1w"))
 
+    def test_an_older_hook_is_named(self):
+        self.t.hooks.add("on-exit_recurrence.py", "#!/bin/sh\nexit 0\n")
+        code, out, err = self.t("add foo r:1w due:2030-01-07")
+        self.assertIn("hook makes the recurring tasks here", err)
+        code, out, err = self.t("diag")
+        self.assertIn("By the recurrence-overhaul hook", out)
+
+    def test_a_hook_that_knows(self):
+        """It is told that recurrence is built in, unless that is switched off"""
+        script = """#!/bin/sh
+# recurrence:builtin
+echo "$@" > "{0}/args"
+""".format(self.t.datadir)
+        self.t.hooks.add("on-exit_recurrence.py", script)
+
+        def told():
+            with open(os.path.join(self.t.datadir, "args")) as f:
+                return "recurrence:builtin" in f.read().split()
+
+        self.t("add foo r:1w due:2030-01-07")
+        self.assertEqual(self.instance()["rindex"], "1")
+        self.t("list")
+        self.assertTrue(told())
+        self.t("rc.recurrence.rules=0 list")
+        self.assertFalse(told())
+        code, out, err = self.t("diag")
+        self.assertIn("Built in", out)
+
+        # Partly updated: the older script would act
+        self.t.hooks.add("on-add_recurrence.py", "#!/bin/sh\ncat\n")
+        self.t("list")
+        self.assertFalse(told())
+
     def test_a_hook_that_makes_it_recur(self):
         self.t.hooks.add("on-add-recur", """#!/usr/bin/env python3
 import json, sys

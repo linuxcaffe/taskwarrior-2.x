@@ -33,6 +33,7 @@
 #include <time.h>
 #include <RX.h>
 #include <Context.h>
+#include <Recurrence.h>
 #include <shared.h>
 #include <format.h>
 #ifdef HAVE_COMMIT
@@ -384,6 +385,13 @@ int CmdDiagnostics::execute (std::string& output)
   }
   else
     out << "             (-none-)\n";
+
+  // Whose job the recurring tasks are.
+  out << " Recurrence: "
+      << (! Recurrence::enabled ()                          ? "Only tasks with 'recur' (recurrence.rules=0)"
+          : Context::getContext ().recurrence.active ()     ? "Built in"
+          :                                                   "By the recurrence-overhaul hook, a version that doesn't know it's built in")
+      << '\n';
 
   out << '\n';
 

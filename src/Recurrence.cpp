@@ -682,8 +682,16 @@ bool Recurrence::wantsTemplate (const Task& task)
 // Imported tasks come as they are.  One that would be refused is kept, but doesn't recur.
 void Recurrence::adding (Task& task) const
 {
-  if (! active () || ! wantsTemplate (task))
+  if (! wantsTemplate (task) || ! enabled ())
     return;
+
+  if (! active ())
+  {
+    if (Context::getContext ().config.getBoolean ("hooks"))
+      footnote ("Note: the recurrence-overhaul hook makes the recurring tasks here. Taskwarrior does that "
+                "itself, once the hook is updated (tw -u recurrence-overhaul) or removed.");
+    return;
+  }
 
   if (! importing ())
   {
