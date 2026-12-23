@@ -150,6 +150,12 @@ syn match taskrcGoodKey '^\s*\Vlocale='he=e-1
 syn match taskrcGoodKey '^\s*\Vlocking='he=e-1
 syn match taskrcGoodKey '^\s*\Vnag='he=e-1
 syn match taskrcGoodKey '^\s*\Vnews.version='he=e-1
+syn match taskrcGoodKey '^\s*\Vnice.conceal-times='he=e-1
+syn match taskrcGoodKey '^\s*\Vnice.format.month='he=e-1
+syn match taskrcGoodKey '^\s*\Vnice.format.present='he=e-1
+syn match taskrcGoodKey '^\s*\Vnice.format.time='he=e-1
+syn match taskrcGoodKey '^\s*\Vnice.format.week='he=e-1
+syn match taskrcGoodKey '^\s*\Vnice.format.year='he=e-1
 syn match taskrcGoodKey '^\s*\Vobfuscate='he=e-1
 syn match taskrcGoodKey '^\s*\Vprint.empty.columns='he=e-1
 syn match taskrcGoodKey '^\s*\Vrecurrence='he=e-1

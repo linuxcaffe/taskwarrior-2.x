@@ -29,6 +29,7 @@
 import sys
 import os
 import unittest
+from datetime import datetime, timedelta
 # Ensure python finds the local simpletap module
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
@@ -418,6 +419,81 @@ class TestDateFormats(TestCase):
         self.assertEqual(err, "Unrecognized column format 'due.donkey'\n")
 
 
+class TestNiceDates(TestCase):
+    def setUp(self):
+        """due.nice: Yesterday, Today, Tomorrow 3pm, Thursday, Nov20, Apr1'27"""
+        self.t = Task()
+        self.t.config("verbose", "nothing")
+        self.t.config("report.xxx.columns", "due.nice,description")
+        self.t.config("report.xxx.sort", "description")
+        self.now = datetime.now()
+
+    def day(self, days, time="00:00:00"):
+        return (self.now + timedelta(days=days)).strftime("%Y-%m-%dT") + time
+
+    def short(self, day):
+        """Dec23, with the year when it's another one"""
+        return day.strftime("%b") + str(day.day) + (day.strftime("'%y") if day.year != self.now.year else "")
+
+    def nice(self, date, *args):
+        """The cell for one task due then"""
+        self.t("add zzz due:" + date)
+        code, out, err = self.t(("xxx",) + args)
+        self.t("rc.confirmation=off rc.bulk=0 +LATEST delete")
+        return out.split("zzz")[0].strip()
+
+    def test_days(self):
+        """The days around today, a week ahead, and further off"""
+        self.assertEqual(self.nice(self.day(-1)), "Yesterday")
+        self.assertEqual(self.nice(self.day(0)), "Today")
+        self.assertEqual(self.nice(self.day(1)), "Tomorrow")
+        for days in (2, 7):
+            self.assertEqual(self.nice(self.day(days)), (self.now + timedelta(days=days)).strftime("%A"))
+        for days in (-400, -2, 8, 400):
+            self.assertEqual(self.nice(self.day(days)), self.short(self.now + timedelta(days=days)))
+
+    def test_times(self):
+        """The time follows, unless it's the start or the end of the day"""
+        for time, nice in (("00:00:00", ""), ("23:59:59", ""), ("15:00:00", " 3pm"), ("15:05:00", " 3:05pm"),
+                           ("12:00:00", " 12pm"), ("00:30:00", " 12:30am"), ("09:00:00", " 9am")):
+            self.assertEqual(self.nice(self.day(1, time)), "Tomorrow" + nice)
+
+    def test_settings(self):
+        """nice.format.* and nice.conceal-times"""
+        noon = self.day(0, "12:00:00")
+        self.assertEqual(self.nice(noon, "rc.nice.format.present:hier,heute,morgen"), "heute 12pm")
+        self.assertEqual(self.nice(noon, "rc.nice.format.time:H:N"), "Today 12:00")
+        self.assertEqual(self.nice(noon, "rc.nice.conceal-times=12:00"), "Today")
+        self.assertEqual(self.nice(self.day(3), "rc.nice.format.week:a"), (self.now + timedelta(days=3)).strftime("%a"))
+        self.assertEqual(self.nice("2001-02-03", "rc.nice.format.month:D.M.", "rc.nice.format.year:Y"), "03.02.2001")
+        self.assertEqual(self.nice("2001-02-03", "rc.nice.format.month:'d'a d", "rc.nice.format.year:"), "da 3")
+
+    def test_width(self):
+        """The column is only as wide as its widest date"""
+        self.t("add aaa due:" + self.day(0))
+        self.t("add bbb due:" + self.day(-1))
+        self.t("add ccc")
+        code, out, err = self.t("xxx rc.report.xxx.labels=D,Desc")
+        self.assertEqual(out.rstrip("\n").split("\n"), ["Today     aaa", "Yesterday bbb", "          ccc"])
+
+    def test_dateformat_is_left_alone(self):
+        """nice is a style of its own: the others, and nicedates=on, change nothing"""
+        self.t("add zzz due:" + self.day(0))
+        code, out, err = self.t("xxx rc.report.xxx.columns=due,description rc.nicedates=on")
+        self.assertIn(self.now.strftime("%Y-%m-%d"), out)
+
+    def test_every_date_column(self):
+        """entry.nice, wait.nice, a date UDA's, ..."""
+        self.t.config("uda.seen.type", "date")
+        self.t("add zzz due:today start:today scheduled:today until:tomorrow wait:yesterday seen:today")
+        for column in ("entry", "modified", "start", "scheduled", "seen"):
+            code, out, err = self.t("xxx rc.report.xxx.columns=" + column + ".nice")
+            self.assertTrue(out.startswith("Today"), column + ": " + out)
+        for column, nice in (("until", "Tomorrow"), ("wait", "Yesterday"), ("end", "")):
+            code, out, err = self.t("xxx rc.report.xxx.columns=" + column + ".nice,description")
+            self.assertEqual(out.split("zzz")[0].strip(), nice)
+
+
 class TestCustomColumns(TestCase):
     def setUp(self):
         """Executed before each test in the class"""
@@ -484,8 +560,8 @@ class TestUDAValueIndicators(TestCase):
         for value, symbol in indicators.items():
             self.t.config("uda." + name + "." + value + ".indicator", symbol)
 
-    def rows(self, *args):
-        code, out, err = self.t("xxx", *args)
+    def rows(self):
+        code, out, err = self.t("xxx")
         return [line.lstrip() for line in out.splitlines() if line]
 
     def test_value_then_attribute_then_default(self):
@@ -549,6 +625,19 @@ class TestUDAValueIndicators(TestCase):
         self.t("add one est:1day")
         self.t("add two est:2days")
         self.assertEqual(self.rows(), ["1 B one", "2 U two"])
+
+    def test_date_styles(self):
+        """Date UDAs have the styles of the other date columns"""
+        self.t.config("uda.seen.type", "date")
+        self.t("add one seen:2020-01-02 due:2020-01-02")
+        for style in ("julian", "epoch", "iso", "age", "relative", "remaining", "countdown", "nice"):
+            code, seen, err = self.t("xxx rc.report.xxx.columns=description,seen." + style)
+            code, due, err = self.t("xxx rc.report.xxx.columns=description,due." + style)
+            self.assertEqual(seen.split(), due.split())
+        code, out, err = self.t("xxx rc.report.xxx.columns=description,seen")
+        self.assertIn("2020-01-02", out)
+        code, out, err = self.t("xxx rc.report.xxx.columns=description,seen.default")
+        self.assertIn("2020-01-02", out)
 
     def test_date(self):
         """Date UDAs have value indicators, by the value as it is stored"""

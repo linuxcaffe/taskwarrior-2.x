@@ -31,6 +31,7 @@
 #include <string>
 #include <Column.h>
 #include <Color.h>
+#include <Datetime.h>
 #include <Task.h>
 
 class ColumnTypeDate : public Column
@@ -41,6 +42,12 @@ public:
   virtual void render (std::vector <std::string>&, Task&, int, Color&);
   virtual bool validate (const std::string&) const;
   virtual void modify (Task&, const std::string&);
+
+private:
+  static std::string nice (const Datetime&);
+  static std::string niceDay (const Datetime&);
+  static std::string niceTime (const Datetime&);
+  static std::string niceFormat (const Datetime&, const std::string&);
 };
 
 #endif

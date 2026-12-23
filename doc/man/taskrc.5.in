@@ -800,6 +800,48 @@ having set journal.time.
 When enabled, this setting causes a change log of each task to be displayed by
 the 'info' command. Default value is "1".
 
+.TP
+.B nice.format.present=Yesterday,Today,Tomorrow
+.TP
+.B nice.format.week=A
+.TP
+.B nice.format.month=bd
+.TP
+.B nice.format.year=''y
+.TP
+.B nice.format.time=
+.TP
+.B nice.conceal-times=00:00:00,23:59:59
+How a date column in the "nice" format, such as due.nice, shows a date: a name for
+yesterday, today and tomorrow, the "week" format for two to seven days ahead, and the
+"month" format for any other day, followed by the "year" format when it is in another
+year. Then comes the time, as 3pm or 3:30pm when "time" is empty, unless it is one of
+the concealed times. With the defaults:
+
+.RS
+.RS
+.br
+Yesterday
+.br
+Tomorrow 3pm
+.br
+Thursday
+.br
+Nov20
+.br
+Apr1'27
+.RE
+
+The formats use the characters of dateformat above. An apostrophe makes the next
+character literal, and two make one apostrophe.
+
+A report chooses this per column:
+
+.RS
+report.next.columns=id,due.nice,description
+.RE
+.RE
+
 .SS HOLIDAYS
 Holidays are entered either directly in the .taskrc file or via an include file
 that is specified in .taskrc. For single-day holidays the name and the date is

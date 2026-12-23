@@ -33,6 +33,10 @@
 #include <Variant.h>
 #include <Filter.h>
 #include <format.h>
+#include <shared.h>
+#include <utf8.h>
+#include <cmath>
+#include <cstdio>
 
 ////////////////////////////////////////////////////////////////////////////////
 ColumnTypeDate::ColumnTypeDate ()
@@ -48,7 +52,8 @@ ColumnTypeDate::ColumnTypeDate ()
                 "age",
                 "relative",
                 "remaining",
-                "countdown"};
+                "countdown",
+                "nice"};
 
   Datetime now;
   now -= 125; // So that "age" is non-zero.
@@ -59,7 +64,8 @@ ColumnTypeDate::ColumnTypeDate ()
                Duration (Datetime () - now).formatVague (true),
                '-' + Duration (Datetime () - now).formatVague (true),
                "",
-               Duration (Datetime () - now).format ()};
+               Duration (Datetime () - now).format (),
+               nice (now)};
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -124,6 +130,10 @@ void ColumnTypeDate::measure (Task& task, unsigned int& minimum, unsigned int& m
       Datetime now;
       if (date > now)
         minimum = maximum = Duration (date - now).formatVague (true).length ();
+    }
+    else if (_style == "nice")
+    {
+      minimum = maximum = utf8_width (nice (date));
     }
   }
 }
@@ -193,7 +203,85 @@ void ColumnTypeDate::render (
       if (date > now)
         renderStringRight (lines, width, color, Duration (date - now).formatVague (true));
     }
+
+    else if (_style == "nice")
+      renderStringLeft (lines, width, color, nice (date));
   }
+}
+
+////////////////////////////////////////////////////////////////////////////////
+// A date as people say it: Yesterday, Today, Tomorrow 3pm, Thursday, Nov20, Apr1'27.
+// The settings are nice.*, the ones vit's nice dates use.
+std::string ColumnTypeDate::nice (const Datetime& date)
+{
+  auto day  = niceDay (date);
+  auto time = niceTime (date);
+  return day + (day != "" && time != "" ? " " : "") + time;
+}
+
+////////////////////////////////////////////////////////////////////////////////
+std::string ColumnTypeDate::niceDay (const Datetime& date)
+{
+  auto& config = Context::getContext ().config;
+
+  // Whole days from today, rounded, as a day may have 23 or 25 hours.
+  Datetime now;
+  int days = lround ((date.startOfDay ().toEpoch () - now.startOfDay ().toEpoch ()) / 86400.0);
+
+  if (days >= -1 && days <= 1)
+  {
+    auto names = split (config.get ("nice.format.present"), ',');
+    return days + 1 < (int) names.size () ? names[days + 1] : "";
+  }
+
+  if (days >= 2 && days <= 7)
+    return niceFormat (date, config.get ("nice.format.week"));
+
+  auto day = niceFormat (date, config.get ("nice.format.month"));
+  if (date.year () != now.year ())
+    day += niceFormat (date, config.get ("nice.format.year"));
+
+  return day;
+}
+
+////////////////////////////////////////////////////////////////////////////////
+// Nothing for a concealed time, such as the midnight of a date without a time.
+std::string ColumnTypeDate::niceTime (const Datetime& date)
+{
+  auto& config = Context::getContext ().config;
+
+  for (const auto& conceal : split (config.get ("nice.conceal-times"), ','))
+  {
+    int hour, minute;
+    if (sscanf (conceal.c_str (), "%d:%d", &hour, &minute) == 2 &&
+        hour == date.hour () && minute == date.minute ())
+      return "";
+  }
+
+  auto time = config.get ("nice.format.time");
+  if (time != "")
+    return niceFormat (date, time);
+
+  auto hour = date.hour () % 12;
+  return std::to_string (hour ? hour : 12)
+       + (date.minute () ? date.toString (":N") : "")
+       + (date.hour () < 12 ? "am" : "pm");
+}
+
+////////////////////////////////////////////////////////////////////////////////
+// A dateformat, in which an apostrophe makes the next character literal.
+std::string ColumnTypeDate::niceFormat (const Datetime& date, const std::string& format)
+{
+  std::string result;
+  for (std::string::size_type i = 0; i < format.length (); ++i)
+  {
+    if (format[i] == '\'' && i + 1 < format.length ())
+      result += format[++i];
+    else
+      result += date.toString (std::string (1, format[i]));
+  }
+
+  return result;
 }
 
 ////////////////////////////////////////////////////////////////////////////////

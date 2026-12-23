@@ -6,6 +6,10 @@ Everything in 2.6.4, and:
 
 - uda.<name>.<value>.indicator sets the symbol that <name>.indicator shows for one
   value of a UDA. Other values show uda.<name>.indicator, as before.
+- Date columns have a 'nice' format: due.nice shows Yesterday, Today, Tomorrow 3pm,
+  Thursday, Nov20, Apr1'27. The nice.* settings change the wording.
+- Date UDAs have the formats of the other date columns: age, relative, countdown,
+  nice, ...
 
 2.6.4 -
 

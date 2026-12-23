@@ -211,7 +211,10 @@ ColumnUDADate::ColumnUDADate ()
   _style     = "default";
   _label     = "";
   _uda       = true;
-  _styles    = {_style, "indicator"};
+
+  // The styles of any other date, with the first one named "default".
+  _styles[0] = _style;
+  _styles.push_back ("indicator");
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -235,34 +238,12 @@ bool ColumnUDADate::validate (const std::string& value) const
 //
 void ColumnUDADate::measure (Task& task, unsigned int& minimum, unsigned int& maximum)
 {
-  minimum = maximum = 0;
-  if (task.has (_name))
-  {
-    if (_style == "default")
-    {
-      auto value = task.get (_name);
-      if (value != "")
-      {
-        // Determine the output date format, which uses a hierarchy of definitions.
-        //   rc.report.<report>.dateformat
-        //   rc.dateformat.report
-        //   rc.dateformat
-        Datetime date (strtoll (value.c_str (), nullptr, 10));
-        auto format = Context::getContext ().config.get ("report." + _report + ".dateformat");
-        if (format == "")
-          format = Context::getContext ().config.get ("dateformat.report");
-        if (format == "")
-          format = Context::getContext ().config.get ("dateformat");
-
-        minimum = maximum = Datetime::length (format);
-      }
-    }
-    else if (_style == "indicator")
-    {
-      auto indicator = udaIndicator (_name, task.get (_name));
-      minimum = maximum = utf8_width (indicator);
-    }
-  }
+  if (_style != "indicator")
+    ColumnTypeDate::measure (task, minimum, maximum);
+  else if (task.has (_name))
+    minimum = maximum = utf8_width (udaIndicator (_name, task.get (_name)));
+  else
+    minimum = maximum = 0;
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -272,32 +253,10 @@ void ColumnUDADate::render (
   int width,
   Color& color)
 {
-  if (task.has (_name))
-  {
-    if (_style == "default")
-    {
-      auto value = task.get (_name);
-
-      // Determine the output date format, which uses a hierarchy of definitions.
-      //   rc.report.<report>.dateformat
-      //   rc.dateformat.report
-      //   rc.dateformat.
-      auto format = Context::getContext ().config.get ("report." + _report + ".dateformat");
-      if (format == "")
-      {
-        format = Context::getContext ().config.get ("dateformat.report");
-        if (format == "")
-          format = Context::getContext ().config.get ("dateformat");
-      }
-
-      renderStringLeft (lines, width, color, Datetime (strtoll (value.c_str (), nullptr, 10)).toString (format));
-    }
-    else if (_style == "indicator")
-    {
-      auto indicator = udaIndicator (_name, task.get (_name));
-      renderStringRight (lines, width, color, indicator);
-    }
-  }
+  if (_style != "indicator")
+    ColumnTypeDate::render (lines, task, width, color);
+  else if (task.has (_name))
+    renderStringRight (lines, width, color, udaIndicator (_name, task.get (_name)));
 }
 
 ////////////////////////////////////////////////////////////////////////////////

@@ -22,6 +22,10 @@ own test suite, including the tests that came with those fixes.
 
 - **A symbol for each value of a UDA.** `uda.user.alice.indicator=A` shows A in the `user.indicator` column for
   `user:alice`. Other values show `uda.user.indicator`, as before. 2.6 accepts the setting and ignores it.
+- **Dates as people say them.** `due.nice` in a report's columns shows Yesterday, Today, Tomorrow 3pm, Thursday,
+  Nov20 or Apr1'27, for any date column. The `nice.*` settings change the wording. 2.6 refuses a report that uses it,
+  so on machines that share a `.taskrc` with 2.6, keep it in a file of their own.
+- **Date UDAs have every date format:** `relative`, `countdown`, `age` and the rest, not only the plain date.
 
 ## What's in 2.6.3
 
