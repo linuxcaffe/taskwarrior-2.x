@@ -686,6 +686,31 @@ class TestBugAnnual(TestCase):
 # TODO Duplicate a recurring parent task
 
 
+class TestTemplatesWithoutRecur(TestCase):
+    def setUp(self):
+        """Templates of recurrence-overhaul and Taskwarrior 2.7 have no 'recur'"""
+        self.t = Task()
+        new = dict(status="recurring", entry="20200101T000000Z", r="1w", rlast="1")
+        self.t("import -", input=json.dumps([
+            dict(new, description="by due", type="period", ranchor="due", due="20200101T000000Z"),
+            dict(new, description="by scheduled", type="chain", ranchor="sched", scheduled="20200101T000000Z")]))
+
+    def test_left_alone(self):
+        """They neither stop a report, nor are deleted, nor get instances"""
+        self.t("add other")
+        code, out, err = self.t("list")
+        self.assertIn("other", out)
+        tasks = [t for t in self.t.export() if t["description"] != "other"]
+        self.assertEqual([t["status"] for t in tasks], ["recurring", "recurring"])
+        self.assertEqual([t["r"] for t in tasks], ["1w", "1w"])
+
+    def test_the_others_still_recur(self):
+        """Other recurring tasks go on as ever"""
+        self.t("add old due:tomorrow recur:weekly")
+        code, out, err = self.t("list")
+        self.assertIn("old", out)
+
+
 if __name__ == "__main__":
     from simpletap import TAPTestRunner
     unittest.main(testRunner=TAPTestRunner())
