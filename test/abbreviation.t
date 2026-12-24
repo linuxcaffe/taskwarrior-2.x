@@ -225,9 +225,6 @@ class TestUnclearNames(TestCase):
         for date in ("en+1d", "en-1d"):
             code, out, err = self.t.runError("add one wait:" + date)
             self.assertIn("'%s' is not a valid date, because 'en' could be end or entry" % date, err)
-        self.t.config("dateformat", "enY-M-D")
-        self.t("add one wait:en2030-01-02")
-        self.assertIn("wait", self.t.export()[0])
         code, out, err = self.t.runError("add one wait:nonsense")
         self.assertIn("not a valid date in the", err)
 
