@@ -9,7 +9,7 @@ set (HAVE_CMAKE true)
 project (task)
 include (CXXSniffer)
 
-set (PROJECT_VERSION "2.6.4")
+set (PROJECT_VERSION "2.6.5-dev")
 
 OPTION (ENABLE_WASM "Enable 'wasm' support" OFF)
 
