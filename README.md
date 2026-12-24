@@ -16,25 +16,39 @@ This project keeps 2.6 buildable and maintained. It has more than fifty bug fixe
 them picked from upstream's later work, and it builds cleanly on current compilers. It passes Taskwarrior's
 own test suite, including the tests that came with those fixes.
 
-## What's in 2.6.4
+**Two versions to choose from:**
 
-[Released on 2026-12-23](https://github.com/linuxcaffe/taskwarrior-2.x/releases/tag/v2.6.4), a day after 2.6.3. The next
-2.6.x grows on the `2.6-dev` branch.
+- **2.6.4** is the release: 2.6.2 with its bugs fixed, and nothing else changed. If you use 2.6.2, this is for you.
+- **2.7** is in development: new recurrence, sync through git, tasks stored as JSON lines if you want them. It's
+  [further down](#coming-in-27).
 
-- **Safe with the new recurring tasks.** Those made by the
-  [recurrence-overhaul hook](https://github.com/linuxcaffe/tw-recurrence_overhaul-hook), and by the coming 2.7, are left
-  alone where the hook isn't installed.
-- **No crash** when `TASKDATA` is set but empty: an error message says so.
+## Coming from 2.6.2
 
-And from [2.6.3](https://github.com/linuxcaffe/taskwarrior-2.x/releases/tag/v2.6.3):
+There's nothing to learn and nothing to convert. Your commands, `.taskrc`, reports, hooks and scripts work as they
+did, on the same data files. You can run 2.6.4 on one machine and 2.6.2 on another, and go back whenever you like.
 
-- **Bug fixes from upstream.** About fifty fixes made upstream after 2.6.2, picked by hand onto 2.6
-  wherever the 2.x code has the same bug. Each one keeps its original commit and author (`cherry picked
-  from commit …`). Most of 2.6.3 is upstream's work, now in a 2.x build.
-- **Bugs found in 2.6.2 and fixed here.** For example, `annotate` mangled backslashes (`C:\new` was stored
-  with a newline), and a context defined as `a or b` made `task add` save "or" into the description.
-- **Builds clean** with CMake 4, current GCC, and clang 21 on Android (Termux), with no compiler warnings.
-- **Docs, completions, man pages.** Typos fixed, and the zsh and fish completions no longer fire your hooks.
+Some of what's fixed:
+
+| In 2.6.2 | In 2.6.4 |
+|---|---|
+| One date it can't read, and `task export` stops halfway: scripts get broken JSON | The date is left out, with a warning, and every task is exported |
+| A context such as `project:a or project:b` puts "or" at the start of each task you add | It doesn't |
+| A recurring task with `wait:someday` can stop every report | Reports work |
+| With an on-modify hook installed, finishing the middle task of a chain breaks the chain | The chain is repaired |
+| `task 1 annotate -- 'C:\new'` stores a line break | It's stored as typed |
+| Tab completion in zsh and fish runs your hooks | It doesn't |
+| Dates past January 2038 go wrong in places | They work throughout |
+| CMake 4 won't configure the source | It builds, without a warning, with CMake 4, current GCC and clang |
+
+There are more than fifty in all, listed in the [ChangeLog](ChangeLog) and in the release notes of
+[2.6.3](https://github.com/linuxcaffe/taskwarrior-2.x/releases/tag/v2.6.3) and
+[2.6.4](https://github.com/linuxcaffe/taskwarrior-2.x/releases/tag/v2.6.4). Most were made upstream after 2.6.2 and
+picked by hand wherever 2.6 has the same bug. Each keeps its author and the original commit's number.
+
+One fix may change what you see: tag completion now does what `complete.all.tags` says, so by default it offers
+the tags of pending tasks only.
+
+[Install it](#install) with one command.
 
 ## The rule for 2.6.x
 
@@ -43,22 +57,34 @@ a bug is gone. So 2.6.x takes fixes for clearly wrong behaviour, build fixes, ty
 completions and tests. It never adds a new setting, command or flag, changes a default, changes output
 that scripts read, or changes the data files.
 
-New features wait for **2.7**, which uses the same data files, so 2.7 and 2.6 machines can share
-tasks, with one condition: **recurring tasks made by 2.7 need the
-[recurrence-overhaul hook](https://github.com/linuxcaffe/tw-recurrence_overhaul-hook), 3.3.0 or later, on every
-2.6 machine** to come back there. 2.6.4 without the hook shows them and leaves them alone. 2.6.2 and 2.6.3 don't:
-they make a stray copy, stop every report once the date has passed, and delete a template that has only a scheduled
-date. Update those, or set `recurrence=no` in their `.taskrc`. A new data format would be **2.8**.
+New features wait for 2.7.
+
+## Coming in 2.7
+
+`2.7-dev` has the new features. They're working and tested, but new, and not a release yet. The
+[README on that branch](https://github.com/linuxcaffe/taskwarrior-2.x/blob/2.7-dev/README.md) explains them:
+
+- **Recurrence, rebuilt:** `r:1mo` is a calendar month, `r:m:2tue` the second Tuesday, and `type:chain` counts from
+  when you last did it.
+- **`task sync` through git,** with [gittw](https://github.com/linuxcaffe/gittw).
+- **Tasks as JSON lines,** if you ask for it, so that `jq` or a short script can read the data files.
+- **Friendlier dates:** Yesterday, Tomorrow 3pm, Thursday.
+
+2.7 and 2.6 machines can share tasks. Recurring tasks made by 2.7 are the exception: a 2.6 machine needs the
+[recurrence-overhaul hook](https://github.com/linuxcaffe/tw-recurrence_overhaul-hook), 3.3.0 or later, to handle those.
+Without it, 2.6.4 shows them and leaves them alone, but 2.6.2 and 2.6.3 get them wrong
+([what happens](https://github.com/linuxcaffe/taskwarrior-2.x/blob/2.7-dev/README.md#sharing-tasks-with-26)).
 
 ## How it's tested
 
 Every change on `2.6-dev` gets the same checks:
 - the bug is reproduced on 2.6.2 first;
 - a fresh clone builds with no warnings;
-- Taskwarrior's own test suite passes (about 3,900 tests), and so do the test suites of vit and tw-web,
+- Taskwarrior's own test suite passes (about 4,000 tests), and so do the test suites of vit and tw-web,
   which read `task`'s output;
-- a differential run against 2.6.2 shows identical output, apart from the bug being gone;
-- the same build and suite also run on an Android phone (Termux, CMake 4, clang 21).
+- a differential run against 2.6.2 shows identical output, apart from the bug being gone.
+
+Before a release, the same build and suite also run on an Android phone (Termux, CMake 4, clang 21).
 
 ## Install
 
