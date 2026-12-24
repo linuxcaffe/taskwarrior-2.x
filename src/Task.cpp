@@ -36,6 +36,7 @@
 #endif
 #include <cfloat>
 #include <algorithm>
+#include <set>
 #include <Lexer.h>
 #ifdef PRODUCT_TASKWARRIOR
 #include <Context.h>
@@ -2406,6 +2407,7 @@ float Task::urgency_blocking () const
 // It came from the Command base object, but doesn't really belong there either.
 void Task::modify (modType type, bool text_required /* = false */)
 {
+  static std::set <std::string> unclearNames;
   std::string label = "  [1;37;43mMODIFICATION[0m ";
 
   // while reading the parse tree, consider DOM references in the context of
@@ -2557,6 +2559,18 @@ void Task::modify (modType type, bool text_required /* = false */)
         if (text != "")
           text += ' ';
         text += a.attribute ("raw");
+
+        // It looked like an attribute, but its name fits several. Say so once,
+        // however many tasks are modified. Not for "re: lunch".
+        auto name  = a.attribute ("name");
+        auto value = a.attribute ("value");
+        if (name != "" && value != "" && value[0] != ' ')
+        {
+          auto unclear = Context::getContext ().cli2.unclear (name);
+          if (unclear != "" && unclearNames.insert (name).second)
+            Context::getContext ().footnote (format ("Warning: '{1}' became part of the text, because '{2}' could be {3}.",
+                                                     a.attribute ("raw"), name, unclear));
+        }
       }
     }
   }

@@ -307,6 +307,38 @@ void ColumnTypeDate::modify (Task& task, const std::string& value)
     evaluatedValue = Variant (value);
   }
 
+  // If the text is no date, is that because of a name that fits several attributes,
+  // as in 'en+1d'?
+  bool isDate = true;
+  if (evaluatedValue.type () == Variant::type_string)
+  {
+    try
+    {
+      Variant date (evaluatedValue);
+      date.cast (Variant::type_date);
+    }
+
+    catch (...)
+    {
+      isDate = false;
+    }
+  }
+
+  if (! isDate)
+  {
+    for (std::string::size_type i = 0; i < value.length (); ++i)
+    {
+      auto start = i;
+      while (i < value.length () && (isalnum ((unsigned char) value[i]) || value[i] == '_'))
+        ++i;
+
+      auto name = value.substr (start, i - start);
+      auto unclear = Context::getContext ().cli2.unclear (name);
+      if (unclear != "")
+        throw format ("'{1}' is not a valid date, because '{2}' could be {3}.", value, name, unclear);
+    }
+  }
+
   // If v is duration, we need to convert it to date (and implicitly add now),
   // else store as date.
   std::string label = "  [1;37;43mMODIFICATION[0m ";

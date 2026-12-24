@@ -734,6 +734,44 @@ const std::vector <A2> CLI2::getMiscellaneous ()
 }
 
 ////////////////////////////////////////////////////////////////////////////////
+// Priority is a UDA only on paper: everyone has it, so 'pr' is not just 'project'.
+static bool isBuiltin (const std::string& name)
+{
+  if (name == "priority")
+    return true;
+
+  const auto& columns = Context::getContext ().columns;
+  auto column = columns.find (name);
+  return column != columns.end () && column->second && ! column->second->is_uda ();
+}
+
+////////////////////////////////////////////////////////////////////////////////
+// What a name could stand for, if that is more than one attribute: "end or
+// entry".  Otherwise "".
+std::string CLI2::unclear (const std::string& name)
+{
+  std::string canonical;
+  if (canonicalize (canonical, "attribute", name))
+    return "";
+
+  std::vector <std::string> options;
+  auto c = _entities.equal_range ("attribute");
+  for (auto e = c.first; e != c.second; ++e)
+    options.push_back (e->second);
+
+  std::vector <std::string> matches;
+  if (autoComplete (name, options, matches, minimumMatchLength) < 2)
+    return "";
+
+  std::sort (matches.begin (), matches.end ());
+  std::string text;
+  for (unsigned int i = 0; i < matches.size (); ++i)
+    text += (i == 0 ? "" : i + 1 == matches.size () ? " or " : ", ") + matches[i];
+
+  return text;
+}
+
+////////////////////////////////////////////////////////////////////////////////
 // Search for 'value' in _entities category, return canonicalized value.
 bool CLI2::canonicalize (
   std::string& canonicalized,
@@ -769,7 +807,22 @@ bool CLI2::canonicalize (
 
   // Match against the options, throw away results.
   std::vector <std::string> matches;
-  if (autoComplete (value, options, matches, minimumMatchLength) == 1)
+  autoComplete (value, options, matches, minimumMatchLength);
+
+  // A UDA must not make the short name of a built-in attribute unclear: with
+  // 'uda.sched_duration', 'sched' is still 'scheduled'.
+  if (category == "attribute" && matches.size () > 1)
+  {
+    std::vector <std::string> builtin;
+    for (const auto& match : matches)
+      if (isBuiltin (match))
+        builtin.push_back (match);
+
+    if (builtin.size () == 1)
+      matches = builtin;
+  }
+
+  if (matches.size () == 1)
   {
     canonicalized = matches[0];
     _canonical_cache[cache_key] = matches[0];

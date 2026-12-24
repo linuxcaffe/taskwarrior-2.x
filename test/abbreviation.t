@@ -157,6 +157,81 @@ class TestBug1687(TestCase):
         self.assertEqual("9999\n", out)
 
 
+class TestUnclearNames(TestCase):
+    """Short attribute names that fit several attributes"""
+    def setUp(self):
+        self.t = Task()
+
+    def udas(self):
+        self.t.config("uda.sched_duration.type", "duration")
+        self.t.config("uda.due_duration.type", "duration")
+
+    def test_uda_leaves_builtin_names_alone(self):
+        """A UDA doesn't break the short name of a built-in attribute"""
+        self.udas()
+        self.t("add one sched:2030-01-02")
+        task = self.t.export()[0]
+        self.assertEqual(task["description"], "one")
+        self.assertIn("scheduled", task)
+        code, out, err = self.t("sched:2030-01-02 count")
+        self.assertEqual(out, "1\n")
+
+    def test_in_a_date(self):
+        """... nor in a date, on a task and on a recurring one"""
+        self.udas()
+        self.t("add one sched:2030-01-02 wait:sched-8h until:sched+4h")
+        self.assertIn("wait", self.t.export()[0])
+        self.t("add 'Wake up!' r:1d sched:tomorrow+8h wait:sched-8h until:sched+4h")
+        template = [t for t in self.t.export() if t["status"] == "recurring"][0]
+        self.assertEqual(template["rwait"], "sched-8h")
+        self.assertEqual(template["runtil"], "sched+4h")
+
+    def test_uda_names(self):
+        """A UDA's own name works, whole or as short as is clear"""
+        self.udas()
+        self.t("add one sched_duration:2h")
+        self.t("add two sched_d:2h")
+        for task in self.t.export():
+            self.assertEqual(task["sched_duration"], "PT2H")
+
+    def test_priority(self):
+        """Priority counts as built-in: 'pr' is not suddenly the project"""
+        code, out, err = self.t("add one pr:H")
+        self.assertNotIn("project", self.t.export()[0])
+        self.assertIn("'pr:H' became part of the text, because 'pr' could be priority or project", err)
+
+    def test_warning(self):
+        """What looks like an attribute, but became text, is mentioned"""
+        code, out, err = self.t("add one en:tomorrow")
+        self.assertEqual(self.t.export()[0]["description"], "one en:tomorrow")
+        self.assertIn("'en' could be end or entry", err)
+
+    def test_warning_once(self):
+        """Once, for several tasks"""
+        self.t("add one")
+        self.t("add two")
+        code, out, err = self.t("1,2 modify /o/0/ three en:tomorrow")
+        self.assertEqual(err.count("could be"), 1)
+
+    def test_no_warning(self):
+        """Not for ordinary text"""
+        for words in (["re: rent"], ["re:", "rent"], ["see", "foo:bar"], ["at", "12:30"],
+                      ["http://example.com"], ["--", "en:tomorrow"], ["mail en:tomorrow please"]):
+            code, out, err = self.t(["add"] + words)
+            self.assertNotIn("could be", err, words)
+
+    def test_date_message(self):
+        """An unclear name in a date is what the message is about"""
+        for date in ("en+1d", "en-1d"):
+            code, out, err = self.t.runError("add one wait:" + date)
+            self.assertIn("'%s' is not a valid date, because 'en' could be end or entry" % date, err)
+        self.t.config("dateformat", "enY-M-D")
+        self.t("add one wait:en2030-01-02")
+        self.assertIn("wait", self.t.export()[0])
+        code, out, err = self.t.runError("add one wait:nonsense")
+        self.assertIn("not a valid date in the", err)
+
+
 if __name__ == "__main__":
     from simpletap import TAPTestRunner
     unittest.main(testRunner=TAPTestRunner())

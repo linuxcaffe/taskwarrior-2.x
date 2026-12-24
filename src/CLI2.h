@@ -80,6 +80,7 @@ public:
   const std::vector <std::string> getWords ();
   const std::vector <A2> getMiscellaneous ();
   bool canonicalize (std::string&, const std::string&, const std::string&);
+  std::string unclear (const std::string&);
   std::string getBinary () const;
   std::string getCommand (bool canonical = true) const;
   const std::string dump (const std::string& title = "CLI2 Parser") const;
