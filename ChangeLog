@@ -2,6 +2,9 @@
 
 2.6.5 -
 
+- 'undo' of an added or logged task works with an on-modify hook. The hook got an empty
+  task, and Taskwarrior refused whatever it returned, unless that was the old one.
+
 2.6.4 (2026-12-23)
 
 Three fixes. The first is for anyone who shares tasks with recurrence-overhaul or the

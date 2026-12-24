@@ -173,6 +173,41 @@ class TestHooksOnModify(TestCase):
         hook.assertTriggeredCount(1)
         hook.assertExitcode(0)
 
+class TestHooksOnUndo(TestCase):
+    def setUp(self):
+        """A hook that returns the new task, as it got it"""
+        self.t = Task()
+        self.t.config("confirmation", "off")
+        self.t.activate_hooks()
+        self.t.hooks.add("on-modify-echo", "#!/bin/sh\nread -r old; read -r new\n"
+                         "echo x >> \"$TASKDATA/calls\"\nprintf '%s\\n' \"$new\"\n")
+
+    def calls(self):
+        path = os.path.join(self.t.datadir, "calls")
+        return len(open(path).readlines()) if os.path.exists(path) else 0
+
+    def test_undo_add(self):
+        """Undo of an add works, and there is nothing for on-modify to see"""
+        self.t("add foo")
+        self.t("undo")
+        self.assertEqual(self.t.export(), [])
+        self.assertEqual(self.calls(), 0)
+
+    def test_undo_log(self):
+        """Undo of a log, too"""
+        self.t("log foo")
+        self.t("undo")
+        self.assertEqual(self.t.export(), [])
+
+    def test_undo_modify(self):
+        """Undo of a modification still calls the hook"""
+        self.t("add foo")
+        self.t("1 modify bar")
+        self.t("undo")
+        self.assertEqual(self.t.export()[0]["description"], "foo")
+        self.assertEqual(self.calls(), 2)
+
+
 if __name__ == "__main__":
     from simpletap import TAPTestRunner
     unittest.main(testRunner=TAPTestRunner())
