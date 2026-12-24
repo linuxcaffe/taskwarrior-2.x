@@ -202,6 +202,7 @@ int CmdShow::execute (std::string& output)
     " sugar"
     " summary.all.projects"
     " tag.indicator"
+    " sync.method"
     " taskd.server"
     " taskd.ca"
     " taskd.certificate"

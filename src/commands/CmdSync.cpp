@@ -27,8 +27,15 @@
 #include <cmake.h>
 #include <CmdSync.h>
 #include <sstream>
+#include <fstream>
+#include <iostream>
+#include <vector>
+#include <cerrno>
+#include <cstring>
 #include <inttypes.h>
 #include <signal.h>
+#include <stdlib.h>
+#include <unistd.h>
 #include <Context.h>
 #include <Filter.h>
 #include <Color.h>
@@ -40,8 +47,8 @@
 CmdSync::CmdSync ()
 {
   _keyword               = "synchronize";
-  _usage                 = "task          synchronize [initialize]";
-  _description           = "Synchronizes data with the Taskserver";
+  _usage                 = "task          synchronize [initialize | -m <note>]";
+  _description           = "Synchronizes tasks, with gittw or a Taskserver";
   _read_only             = false;
   _displays_id           = false;
   _needs_gc              = false;
@@ -54,6 +61,131 @@ CmdSync::CmdSync ()
 
 ////////////////////////////////////////////////////////////////////////////////
 int CmdSync::execute (std::string& output)
+{
+  auto use = method ();
+  if (use == "")
+    throw std::string ("Sync is not set up. There are two ways:\n"
+                       "  gittw, with git: run 'gittw init' (https://github.com/linuxcaffe/gittw)\n"
+                       "  a Taskserver: set 'taskd.server', and the other settings in 'man task-sync'");
+
+  if (use == "gittw")
+    handOver ();
+
+  return taskserver (output);
+}
+
+////////////////////////////////////////////////////////////////////////////////
+// With 'sync.method=auto' a Taskserver that is set up goes first, and is never
+// swapped for gittw when it fails: that would hide the failure, and send tasks
+// by a way that wasn't asked for.
+std::string CmdSync::method ()
+{
+  auto& context = Context::getContext ();
+  auto wanted = context.config.get ("sync.method");
+  if (wanted == "gittw" || wanted == "taskd")
+    return wanted;
+
+  if (wanted != "" && wanted != "auto")
+    throw format ("The 'sync.method' setting may be 'auto', 'gittw' or 'taskd', not '{1}'.", wanted);
+
+  if (context.config.get ("taskd.server") != "")
+    return "taskd";
+
+  // Someone's own git repository is not enough: gittw names its merge driver in
+  // .gitattributes, which every clone has.
+  auto folder = context.data_dir._data;
+  if (Path (folder + "/.git").exists ())
+  {
+    std::ifstream attributes (folder + "/.gitattributes");
+    std::string line;
+    while (std::getline (attributes, line))
+      if (line.compare (0, 12, "pending.data") == 0 &&
+          line.find ("merge=twdata") != std::string::npos)
+        return "gittw";
+
+    throw format ("{1} is a git repository, but gittw hasn't set it up. If you want to sync it "
+                  "with gittw, run 'gittw setup'.", folder);
+  }
+
+  return "";
+}
+
+////////////////////////////////////////////////////////////////////////////////
+// On the PATH, or where 'tw' installs it, which isn't always on the PATH.
+std::string CmdSync::gittw ()
+{
+  std::vector <std::string> folders;
+  auto path = getenv ("PATH");
+  if (path)
+    folders = split (path, ':');
+  folders.push_back (Context::getContext ().data_dir._data + "/scripts");
+
+  for (const auto& folder : folders)
+  {
+    if (folder == "")
+      continue;
+
+    Path candidate (folder + "/gittw");
+    if (candidate.exists () && ! candidate.is_directory () && candidate.executable ())
+      return candidate._data;
+  }
+
+  return "";
+}
+
+////////////////////////////////////////////////////////////////////////////////
+// Become 'gittw sync'. Not a child process: task must not hold the data files,
+// or write to them, while gittw merges them. Doesn't return.
+void CmdSync::handOver () const
+{
+  auto& context = Context::getContext ();
+
+  std::vector <std::string> args {"gittw", "sync"};
+  auto words = context.cli2.getWords ();
+  for (unsigned int i = 0; i < words.size (); ++i)
+  {
+    const auto& word = words[i];
+    if (word == "-m" || word == "--message")
+    {
+      if (++i == words.size ())
+        throw format ("'{1}' needs a note, such as: task sync -m 'before the trip'", word);
+      args.push_back ("--message=" + words[i]);
+    }
+    else if (word.compare (0, 10, "--message=") == 0)
+      args.push_back (word);
+    else if (closeEnough ("initialize", word, 4))
+      throw std::string ("'task sync init' is for a Taskserver. For gittw, run 'gittw init'.");
+    else
+      throw format ("'task sync' doesn't know '{1}'. With gittw it takes only a note: task sync -m 'before the trip'", word);
+  }
+
+  // Without a repository right here, git would look for one in the folders above.
+  auto folder = context.data_dir.realpath ();
+  if (! Path (folder + "/.git").exists ())
+    throw format ("{1} is not a git repository yet. Run 'gittw init' to set it up.", folder);
+
+  auto command = gittw ();
+  if (command == "")
+    throw std::string ("Your tasks sync with gittw, but it isn't installed here. Install it with "
+                       "'tw -I gittw', or from https://github.com/linuxcaffe/gittw");
+
+  // gittw takes ~/.task unless told otherwise, and runs task itself.
+  setenv ("TW_TASK_DIR", folder.c_str (), 1);
+  setenv ("TASKDATA",    folder.c_str (), 1);
+  setenv ("TASKRC",      Path (context.config.file ()).realpath ().c_str (), 1);
+
+  std::vector <char*> argv;
+  for (auto& arg : args)
+    argv.push_back (&arg[0]);
+  argv.push_back (nullptr);
+
+  std::cout.flush ();
+  execv (command.c_str (), argv.data ());
+  throw format ("Could not run {1}: {2}", command, std::string (strerror (errno)));
+}
+
+////////////////////////////////////////////////////////////////////////////////
+int CmdSync::taskserver (std::string& output)
 {
   int status = 0;
 #ifdef HAVE_LIBGNUTLS
@@ -334,8 +466,9 @@ int CmdSync::execute (std::string& output)
   signal (SIGUSR2,   SIG_DFL);
 
 #else
-  // Without GnuTLS found at compile time, there is no working sync command.
-  throw std::string ("Taskwarrior was built without GnuTLS support.  Sync is not available.");
+  // Without GnuTLS found at compile time, only gittw can sync.
+  (void) output;
+  throw std::string ("Taskwarrior was built without GnuTLS support.  Sync with a Taskserver is not available.");
 #endif
   return status;
 }

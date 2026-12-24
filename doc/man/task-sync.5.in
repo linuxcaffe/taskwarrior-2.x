@@ -1,86 +1,74 @@
-.TH task-sync 5 2016-02-24 "${PACKAGE_STRING}" "User Manuals"
+.TH task-sync 5 2026-12-24 "${PACKAGE_STRING}" "User Manuals"
 
 .SH NAME
 task-sync \- A discussion and tutorial for the various task(1) data
 synchronization capabilities.
 
 .SH INTRODUCTION
-Taskwarrior has several sync options, both external and built in.  If you wish
-to sync your data, choose one method only; mixing methods is going to lead to
-problems.  Each of the methods discussed have their own strengths.
+The 'sync' command keeps your tasks the same on several machines. It works in two
+ways: with gittw, which uses git, or with a Taskserver. Choose one; mixing methods
+is going to lead to problems.
 
-.SH ALTERNATIVES
-There are three alternatives for syncing data, which are:
+    $ task sync
 
-1) Version control systems, such as git, hg, svn
-.br
-2) File sharing systems, such as DropBox, Google Drive
-.br
-3) Using the Taskserver and the 'sync' command
+If a Taskserver is set up ('taskd.server'), 'task sync' uses that. Otherwise it
+uses gittw, if gittw has set up your data folder. The 'sync.method' setting chooses
+one of them whatever else is set up; see taskrc(5). 'task diag' shows which one is
+in use.
 
+When a sync fails, the command says so, and doesn't try the other method.
 
-.SH OPTION 1: VERSION CONTROL SYSTEMS
-There are several good, distributed VCS systems (git, hg, ...) and centralized
-VCS systems (svn, cvs ...), and they all function in a similar fashion for our
-purposes.
+.SH GITTW
+gittw makes your data folder a git repository, and syncs it through any git host,
+or a repository of your own. It is a separate program, written in Python, that works
+with Taskwarrior 2.6 and 2.7 alike:
 
-Setup is straightforward.  You place your .task directory under revision
-control.  You then need to perform a regular commit/push/pull/update to make
-sure that the data is propagated when needed.  You can even do this using shell
-scripts so that every task command is preceded by a 'pull' and followed by
-a 'push'.
+    https://github.com/linuxcaffe/gittw
 
-Strengths:
-.br
-  - Good data transport mechanisms
-.br
-  - Secure transport options
+On the first machine, with the address of an empty, private repository:
 
-Weaknesses:
-.br
-  - You need proficiency with VCS tools
-.br
-  - You will need to manually resolve conflicts frequently
-.br
-  - You need to provide the mechanism for making sure copies are up to date
+    $ gittw init git@example.com:me/tasks.git
 
+Its README tells how to add another machine. From then on, on each of them, run:
 
-.SH OPTION 2: FILE SHARING SERVICES
-There are many file sharing services, such as DropBox, Amazon S3, Google Drive,
-SkyDrive and more.  This technique involves storing your .task directory in a
-shared directory under the control of the file hosting services.
+    $ task sync
 
-Syncing happens quickly, although it is possible to run into conflict situations
-when there is no network connectivity, and the tasks are modified in two
-separate locations.  This is because the file hosting service knows only about
-files, and it has no idea how to merge tasks.  Avoid this problem by never
-modifying the same task on two machines, without an intervening sync.
+This commits your changes, gets those of the other machines, merges the two, and
+sends the result. You can give the commit a note:
 
-Setup simply involves creating the directory and modifying your data.location
-configuration variable like this:
+    $ task sync -m 'before the trip'
 
-    $ task config data.location /path/to/shared/directory
+It is the same as 'gittw sync', which you can go on using, with the data folder and
+the .taskrc file that task is using. gittw does more, such as
+sharing tasks with others; see 'gittw --help'.
+
+gittw keeps its settings to itself. The address of the remote is in the git
+repository, and the name of this machine in the file 'local.rc' in the data folder.
 
 Strengths:
 .br
-  - Good client support
+  - No server to run
 .br
-  - Easy setup
+  - Tasks are merged by UUID and by attribute, not by line
 .br
-  - Transparent use
+  - Shows what changed, when, and on which machine
+.br
+  - Tolerates connectivity outage
 
 Weaknesses:
 .br
-  - Tasks are not properly merged
+  - You need git, Python, and a private place for the repository
+.br
+  - It has to be installed on every machine
 
 
-.SH OPTION 3: TASKSERVER
+.SH TASKSERVER
 The Taskserver was designed for this purpose to be secure, fast and conflict-
 free, allowing data interchange between assorted Taskwarrior clients, and
 tolerant of network connectivity problems.
 
-There is a 'sync' command built in to Taskwarrior (provided the GnuTLS library
-is installed), and with a server account and client configuration, syncing is
+The 'sync' command can talk to it (provided that Taskwarrior was built with the
+GnuTLS library), and with a server account and client configuration, syncing is
 done on demand.
 
 Setup is a matter of creating an account on a Taskserver (see your Taskserver
@@ -149,6 +137,15 @@ Strengths:
 Weaknesses:
 .br
   - You need to manage your own server, or gain access to a hosted server.
+.br
+  - The Taskserver is no longer developed
+
+
+.SH FILE SHARING SERVICES
+Services such as Dropbox or Google Drive can hold your data folder too, but they
+know about files and not about tasks. If tasks change on two machines before the
+service has caught up, one file replaces the other, or you get two. If you do use one,
+then without 'task sync', and never change tasks on two machines at once.
 
 .SH "CREDITS & COPYRIGHTS"
 Copyright (C) 2006 \- 2021 T. Babej, P. Beckingham, F. Hernandez.

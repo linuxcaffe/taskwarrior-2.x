@@ -553,10 +553,18 @@ Shows statistics of the tasks defined by the filter. Is affected by the context.
 Shows a report of aggregated task status by project. Is affected by the context.
 
 .TP
-.B task sync [init]
-The sync command synchronizes data with the Taskserver, if configured.
+.B task sync [init | -m <note>]
+Synchronizes your tasks with your other machines, in the way that is set up:
+with gittw, which uses git, or with a Taskserver. See task-sync(5) for both, and
+the 'sync.method' setting in taskrc(5) for choosing one. 'task diag' shows which
+is in use.
 
-The init subcommand should only ever be run once, and only on one client, because
+With gittw, 'task sync' runs 'gittw sync' on the data folder in use. The note is
+the message of the commit that holds your changes:
+
+  task sync -m 'before the trip'
+
+With a Taskserver, the init subcommand should only ever be run once, and only on one client, because
 it sends all data to the Taskserver. This allows all the subsequent sync commands
 to only send small deltas.
 

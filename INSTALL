@@ -92,10 +92,12 @@ get absolute installation directories:
 "sync" command
 --------------
 
-By default, GnuTLS support is required, which enables the "sync" command.
+The "sync" command works with gittw (https://github.com/linuxcaffe/gittw), which
+is installed separately, or with a Taskserver. By default, GnuTLS support is
+required, which is what a Taskserver needs.
 For Debian based distributions, installing "libgnutls-dev" is sufficient.
 
-In order to build Taskwarrior without "sync" support, call cmake with the
+In order to build Taskwarrior without support for a Taskserver, call cmake with the
 "-DENABLE_SYNC=OFF" flag:
 
    $ cmake . -DENABLE_SYNC=OFF

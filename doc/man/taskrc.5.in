@@ -1599,8 +1599,18 @@ context.home.rc.default.command=home_report
 
 .SS SYNC
 
-These configuration settings are used to connect and sync tasks with the task
-server.
+These configuration settings choose how 'task sync' works, and connect it to a
+Taskserver. gittw needs no settings here: git keeps the address of the remote, and
+gittw has its own files. See task-sync(5).
+
+.TP
+.B sync.method=auto|gittw|taskd
+.RS
+With "auto", the default, 'task sync' uses the Taskserver if taskd.server is set,
+and otherwise gittw if it has set up the data folder. A Taskserver that fails is
+reported, and gittw is not tried instead. "gittw" and "taskd" choose one, whatever
+else is set up.
+.RE
 
 .TP
 .B taskd.server=<host>:<port>

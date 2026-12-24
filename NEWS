@@ -29,6 +29,14 @@ New Features in Taskwarrior 2.7.0
     hook, 2.6.4 leaves the new recurring tasks alone, but 2.6.2 and 2.6.3 make
     stray copies, and their reports stop once a date has passed.
 
+  Sync with git
+
+  - 'task sync' works with gittw, which keeps your tasks the same on several
+    machines through a git repository: https://github.com/linuxcaffe/gittw.
+    Once gittw has set up your data folder, that is all there is to it.
+  - 'task sync -m "before the trip"' leaves a note in the history.
+  - If you use a Taskserver, 'task sync' goes on using that.
+
   Dates and symbols
 
   - 'due.nice' in a report shows Yesterday, Today, Tomorrow 3pm, Thursday,

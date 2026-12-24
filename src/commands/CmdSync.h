@@ -38,8 +38,17 @@ public:
   CmdSync ();
   int execute (std::string&);
 
-#ifdef HAVE_LIBGNUTLS
+  // Which sync is in use: "gittw", "taskd", or "" when neither is set up.
+  static std::string method ();
+
+  // The gittw command, or "" when it isn't installed.
+  static std::string gittw ();
+
 private:
+  void handOver () const;
+  int taskserver (std::string&);
+
+#ifdef HAVE_LIBGNUTLS
   bool send (const std::string&, const std::string&, const std::string&, const std::string&, const enum TLSClient::trust_level, const Msg&, Msg&);
 #endif
 };

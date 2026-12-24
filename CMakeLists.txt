@@ -24,7 +24,7 @@ if (ENABLE_SYNC)
   set (USE_GNUTLS ON CACHE BOOL "Build gnutls support." FORCE)
 else (ENABLE_SYNC)
   set (USE_GNUTLS OFF CACHE BOOL "Build gnutls support." FORCE)
-  message (WARNING "ENABLE_SYNC=OFF. Not building sync support.")
+  message (WARNING "ENABLE_SYNC=OFF. 'task sync' will work with gittw, but not with a Taskserver.")
 endif (ENABLE_SYNC)
 
 message ("-- Looking for libshared")
@@ -77,7 +77,7 @@ if (USE_GNUTLS)
 endif (USE_GNUTLS)
 
 if (ENABLE_SYNC AND NOT GNUTLS_FOUND)
-  message (FATAL_ERROR "Cannot find GnuTLS. Use -DENABLE_SYNC=OFF to build Taskwarrior without sync support. See INSTALL for more information.")
+  message (FATAL_ERROR "Cannot find GnuTLS. Use -DENABLE_SYNC=OFF to build Taskwarrior without support for a Taskserver. See INSTALL for more information.")
 endif (ENABLE_SYNC AND NOT GNUTLS_FOUND)
 
 check_function_exists (timegm  HAVE_TIMEGM)

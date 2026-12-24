@@ -33,6 +33,14 @@ valid"), and delete a template that has only a scheduled date. Update those, or 
 recurrence=no there. Hook 3.3.0 stands aside for 2.7. To an older one, 2.7 leaves the
 work ('task diag' tells), and both machines finishing the same instance makes two of the next.
 
+'task sync' knows gittw, which syncs with git (https://github.com/linuxcaffe/gittw):
+
+- With a Taskserver set up it works as before. Otherwise it runs 'gittw sync', if gittw has
+  set up the data folder. When a sync fails, it doesn't try the other way.
+- sync.method=gittw or taskd chooses one, for those who have both. The default is auto.
+- 'task sync -m <note>' gives the commit a note.
+- 'task diag' shows which sync is in use. It works without GnuTLS too, but for the Taskserver.
+
 Also new:
 
 - uda.<name>.<value>.indicator sets the symbol that <name>.indicator shows for one

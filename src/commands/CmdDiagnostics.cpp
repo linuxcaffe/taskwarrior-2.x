@@ -26,6 +26,7 @@
 
 #include <cmake.h>
 #include <CmdDiagnostics.h>
+#include <CmdSync.h>
 #include <iomanip>
 #include <sstream>
 #include <algorithm>
@@ -214,6 +215,41 @@ int CmdDiagnostics::execute (std::string& output)
     out << "    $VISUAL: " << peditor << '\n';
   else if ((peditor = getenv ("EDITOR")) != nullptr)
     out << "    $EDITOR: " << peditor << '\n';
+
+  // Which sync 'task sync' uses.
+  out << "       Sync: ";
+  try
+  {
+    auto method = CmdSync::method ();
+    if (method == "taskd")
+      out << "Taskserver\n";
+    else if (method == "gittw")
+    {
+      auto command = CmdSync::gittw ();
+      std::string version;
+      if (command == "")
+        out << "gittw, not installed";
+      else if (::execute (command, {"--version"}, "", version) == 0)
+        out << Lexer::trim (version, " \n");
+      else
+        out << command << ", which doesn't run";
+
+      // The name is this machine's own, so gittw keeps it in local.rc.
+      Configuration local;
+      File local_rc (Context::getContext ().data_dir._data + "/local.rc");
+      if (local_rc.exists ())
+        local.load (local_rc._data);
+      if (local.get ("gittw.device") != "")
+        out << ", station " << local.get ("gittw.device");
+      out << '\n';
+    }
+    else
+      out << "Not set up\n";
+  }
+  catch (const std::string& error)
+  {
+    out << error << '\n';
+  }
 
   out << "     Server: "
       << Context::getContext ().config.get ("taskd.server")

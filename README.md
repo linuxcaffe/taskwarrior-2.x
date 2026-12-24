@@ -32,6 +32,9 @@ own test suite, including the tests that came with those fixes.
   `undo` takes back a completion and what it led to, and two machines that make the same instance end up with
   one task. Tasks with the older `recur` go on as they were; `task convert` shows what they would become, and
   asks. All of it is under RECURRENCE in `man task`.
+- **`task sync` knows git.** With [gittw](https://github.com/linuxcaffe/gittw) set up, `task sync` runs it:
+  tasks sync through a git repository of your own, merged by task and by attribute. gittw stays a separate program, and
+  2.6 machines use it as `gittw sync`. If you have a Taskserver, `task sync` goes on using that. See `man task-sync`.
 - **A symbol for each value of a UDA.** `uda.user.alice.indicator=A` shows A in the `user.indicator` column for
   `user:alice`. Other values show `uda.user.indicator`, as before. 2.6 accepts the setting and ignores it.
 - **Dates as people say them.** `due.nice` in a report's columns shows Yesterday, Today, Tomorrow 3pm, Thursday,
@@ -110,7 +113,7 @@ The one-line installer (Linux builds into `~/.local` with no sudo; Termux gets a
 curl -fsSL https://raw.githubusercontent.com/linuxcaffe/taskwarrior-2.6/main/install.sh | bash
 ```
 
-That is the latest release, 2.6.3. For the development build (Linux only), end the line with `TASK_REF=2.6-dev bash` (or `2.7-dev`, see above)
+That is the latest release, 2.6.4. For the development build (Linux only), end the line with `TASK_REF=2.6-dev bash` (or `2.7-dev`, see above)
 instead of `bash`. If a Taskwarrior 3.x is installed, the installer offers to replace it, and saves your tasks (`task export`) before removing anything. With
 [awesome-taskwarrior](https://github.com/linuxcaffe/awesome-taskwarrior)'s `tw`, the same thing is
 `tw -I taskwarrior`.
