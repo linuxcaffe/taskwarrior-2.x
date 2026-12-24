@@ -43,6 +43,7 @@ extern std::string configurationDefaults;
 int main (int, char**)
 {
   UnitTest t (1);
+  Context::setContext (&context);
 
   // Ensure environment has no influence.
   unsetenv ("TASKDATA");

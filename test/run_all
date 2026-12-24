@@ -50,6 +50,10 @@ def run_test(testqueue, outqueue, threadname):
         if sys.version_info > (3,):
             out, err = out.decode('utf-8'), err.decode('utf-8')
 
+        # Killed by a signal: whatever it printed before that, it failed
+        if p.returncode < 0:
+            out += "\nnot ok - {0} crashed (signal {1})\n".format(test, -p.returncode)
+
         output = ("# {0}\n".format(os.path.basename(test)), out, err)
         log.debug("Collected output %s", output)
         outqueue.put(output)
