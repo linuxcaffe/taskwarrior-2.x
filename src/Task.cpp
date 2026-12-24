@@ -657,6 +657,21 @@ void Task::parse (const std::string& input)
               ++annotation_count;
 
             data[name] = decode (json::decode (value));
+
+            // 2.6 keeps a date UDA from a JSON line as it was written, if it doesn't
+            // know the UDA, and then writes that here.
+            if (value.length () == 16 && value[8] == 'T' && value[15] == 'Z' &&
+                Task::attributes[name] == "date")
+            {
+              try
+              {
+                data[name] = Datetime (value).toEpochString ();
+              }
+              catch (const std::string&)
+              {
+                // Not a date after all.  Left alone.
+              }
+            }
           }
 
           attLine.skip (' ');
