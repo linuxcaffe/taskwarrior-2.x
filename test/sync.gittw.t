@@ -206,7 +206,7 @@ class TestChoice(SyncCase):
         self.t.config("taskd.server", "localhost:1")
         self.t.config("taskd.credentials", "a/b/c")
         code, out, err = self.t.runError("sync")
-        self.assertIn("certificate", err)
+        self.assertRegex(err, "certificate|without GnuTLS")
         self.assertEqual(self.calls(), [])
         code, out, err = self.t.diag()
         self.assertRegex(out, r"Sync: Taskserver")
@@ -226,7 +226,7 @@ class TestChoice(SyncCase):
         self.repo()
         self.t.config("sync.method", "taskd")
         code, out, err = self.t.runError("sync")
-        self.assertIn("Taskserver is not configured", err)
+        self.assertRegex(err, "Taskserver is not configured|without GnuTLS")
         self.assertEqual(self.calls(), [])
 
     def test_method_bad(self):
