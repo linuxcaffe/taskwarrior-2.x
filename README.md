@@ -16,14 +16,21 @@ This project keeps 2.6 buildable and maintained. It has more than fifty bug fixe
 them picked from upstream's later work, and it builds cleanly on current compilers. It passes Taskwarrior's
 own test suite, including the tests that came with those fixes.
 
-## What's in 2.6.3
+## What's in 2.6.4
 
-[Released on 2026-12-22](https://github.com/linuxcaffe/taskwarrior-2.x/releases/tag/v2.6.3). The next 2.6.x grows on
-the `2.6-dev` branch.
+[Released on 2026-12-23](https://github.com/linuxcaffe/taskwarrior-2.x/releases/tag/v2.6.4), a day after 2.6.3. The next
+2.6.x grows on the `2.6-dev` branch.
+
+- **Safe with the new recurring tasks.** Those made by the
+  [recurrence-overhaul hook](https://github.com/linuxcaffe/tw-recurrence_overhaul-hook), and by the coming 2.7, are left
+  alone where the hook isn't installed.
+- **No crash** when `TASKDATA` is set but empty: an error message says so.
+
+And from [2.6.3](https://github.com/linuxcaffe/taskwarrior-2.x/releases/tag/v2.6.3):
 
 - **Bug fixes from upstream.** About fifty fixes made upstream after 2.6.2, picked by hand onto 2.6
   wherever the 2.x code has the same bug. Each one keeps its original commit and author (`cherry picked
-  from commit …`). Most of this release is upstream's work, now in a 2.x build.
+  from commit …`). Most of 2.6.3 is upstream's work, now in a 2.x build.
 - **Bugs found in 2.6.2 and fixed here.** For example, `annotate` mangled backslashes (`C:\new` was stored
   with a newline), and a context defined as `a or b` made `task add` save "or" into the description.
 - **Builds clean** with CMake 4, current GCC, and clang 21 on Android (Termux), with no compiler warnings.
@@ -39,8 +46,9 @@ that scripts read, or changes the data files.
 New features wait for **2.7**, which uses the same data files, so 2.7 and 2.6 machines can share
 tasks, with one condition: **recurring tasks made by 2.7 need the
 [recurrence-overhaul hook](https://github.com/linuxcaffe/tw-recurrence_overhaul-hook), 3.3.0 or later, on every
-2.6 machine**, or `recurrence=no` in its `.taskrc`. With neither, such a task stops every report in 2.6.2 and
-2.6.3, and is deleted if it has only a scheduled date. A new data format would be **2.8**.
+2.6 machine** to come back there. 2.6.4 without the hook shows them and leaves them alone. 2.6.2 and 2.6.3 don't:
+they make a stray copy, stop every report once the date has passed, and delete a template that has only a scheduled
+date. Update those, or set `recurrence=no` in their `.taskrc`. A new data format would be **2.8**.
 
 ## How it's tested
 
@@ -61,7 +69,7 @@ The one-line installer (Linux builds into `~/.local` with no sudo; Termux gets a
 curl -fsSL https://raw.githubusercontent.com/linuxcaffe/taskwarrior-2.6/main/install.sh | bash
 ```
 
-That is the latest release, 2.6.3. For the development build (Linux only), end the line with `TASK_REF=2.6-dev bash`
+That is the latest release, 2.6.4. For the development build (Linux only), end the line with `TASK_REF=2.6-dev bash`
 instead of `bash`. If a Taskwarrior 3.x is installed, the installer offers to replace it, and saves your tasks (`task export`) before removing anything. With
 [awesome-taskwarrior](https://github.com/linuxcaffe/awesome-taskwarrior)'s `tw`, the same thing is
 `tw -I taskwarrior`.
