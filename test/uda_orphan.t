@@ -76,6 +76,17 @@ class TestUDAOrphans(TestCase):
         code, out, err = self.t("export")
         self.assertIn('"extra":"foo"', out)
 
+    def test_orphan_date_import(self):
+        """A date UDA imported where it isn't known is that date once it is"""
+        json = '{"description":"one","extra":"20270101T120000Z","status":"pending"}'
+        self.t("import -", input=json)
+        code, out, err = self.t("rc.uda.extra.type:date _get 1.extra.year")
+        self.assertEqual("2027\n", out)
+
+        # Text stays text.
+        code, out, err = self.t("rc.uda.extra.type:string _get 1.extra")
+        self.assertEqual("20270101T120000Z\n", out)
+
     def test_orphan_creation_forbidden(self):
         """It should not be possible to create and orphan from the command line"""
         self.t("add one extra:foo")
