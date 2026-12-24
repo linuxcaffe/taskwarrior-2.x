@@ -7,6 +7,7 @@
 - Recurring templates without 'recur', made by recurrence-overhaul or Taskwarrior 2.7,
   are left alone. Without the hooks they stopped every report with "The recurrence value
   '' is not valid", and one without a due date was deleted.
+- An empty TASKDATA environment variable gives an error message, not a crash
 
 2.6.3 (2026-12-22)
 
