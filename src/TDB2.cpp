@@ -970,7 +970,11 @@ void TDB2::revert ()
     Task old;
     if (prior != "")
       old = Task (prior);
-    Context::getContext ().hooks.onModify (Task (current), old);
+
+    // Undoing an 'add' or 'log' leaves no task to modify.  A hook would get '{}', and be refused for
+    // returning it.
+    if (prior != "")
+      Context::getContext ().hooks.onModify (Task (current), old);
 
     // Modify other data files accordingly.
     std::vector <std::string> p = pending.get_lines ();
