@@ -61,7 +61,7 @@ then read your tasks:
 
 Also new:
 
-- A date UDA that 2.6 wrote in ISO form, because it didn't know the UDA, is read as that date.
+- 'task export <report>' works out each urgency once, not twice, when the report sorts by it.
 - A number UDA that goes through a hook or an import stays 5, where it became 5.000000.
 - uda.<name>.<value>.indicator sets the symbol that <name>.indicator shows for one
   value of a UDA. Other values show uda.<name>.indicator, as before.

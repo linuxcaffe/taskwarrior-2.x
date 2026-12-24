@@ -1187,11 +1187,11 @@ std::string Task::composeJSON (bool decorate /*= false*/) const
   }
 
 #ifdef PRODUCT_TASKWARRIOR
-  // Include urgency.
+  // Include urgency, the one that a sort already worked out if there is one.
   if (decorate)
     out << ','
         << "\"urgency\":"
-        << urgency_c ();
+        << (recalc_urgency ? urgency_c () : urgency_value);
 #endif
 
   out << '}';
