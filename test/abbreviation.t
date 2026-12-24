@@ -194,6 +194,35 @@ class TestUnclearNames(TestCase):
         for task in self.t.export():
             self.assertEqual(task["sched_duration"], "PT2H")
 
+    def test_synonyms(self):
+        """'pri' and 'sched' are synonyms: no minimum length or UDA changes them"""
+        self.udas()
+        self.t.config("uda.private.type", "string")
+        self.t.config("uda.pri_note.type", "string")
+        self.t.config("abbreviation.minimum", "9")
+        self.t("add one pri:H sched:2030-01-02 wait:sched-8h")
+        task = self.t.export()[0]
+        self.assertEqual(task["description"], "one")
+        self.assertEqual(task["priority"], "H")
+        self.assertIn("scheduled", task)
+        self.assertIn("wait", task)
+        code, out, err = self.t("pri:H sched.after:2030-01-01 count")
+        self.assertEqual(out, "1\n")
+        # The words themselves stay words.
+        self.t("add fix the sched and pri")
+        self.assertEqual(self.t.export("2")[0]["description"], "fix the sched and pri")
+        # Ordinary abbreviations do follow the minimum.
+        self.t("add three prio:H")
+        self.assertNotIn("priority", self.t.export("3")[0])
+
+    def test_synonym_and_uda(self):
+        """A UDA with exactly that name keeps it"""
+        self.t.config("uda.sched.type", "string")
+        self.t("add one sched:maybe scheduled:2030-01-02")
+        task = self.t.export()[0]
+        self.assertEqual(task["sched"], "maybe")
+        self.assertIn("scheduled", task)
+
     def test_priority(self):
         """Priority counts as built-in: 'pr' is not suddenly the project"""
         code, out, err = self.t("add one pr:H")

@@ -1462,9 +1462,10 @@ command for the family context should be displaying the family_report:
     $ task config context.family.rc.default.command family_report
 
 .SH COMMAND ABBREVIATION
-Attribute names can be abbreviated in the same way: 'sched:tomorrow' is
-\&'scheduled:tomorrow'. An abbreviation of just one built-in attribute means that
-one, whatever UDAs there are.
+Attribute names can be abbreviated in the same way: 'proj:Home' is
+\&'project:Home'. An abbreviation of just one built-in attribute means that
+one, whatever UDAs there are. Two short names are synonyms, and always work:
+\&'sched' for 'scheduled', and 'pri' for 'priority'.
 
 All Taskwarrior commands may be abbreviated as long as a unique prefix is used,
 for example:

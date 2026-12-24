@@ -28,6 +28,7 @@
 #include <CLI2.h>
 #include <sstream>
 #include <algorithm>
+#include <map>
 #include <stdlib.h>
 #include <Context.h>
 #include <Lexer.h>
@@ -734,6 +735,14 @@ const std::vector <A2> CLI2::getMiscellaneous ()
 }
 
 ////////////////////////////////////////////////////////////////////////////////
+// Short names that are defined, not abbreviated.
+static const std::map <std::string, std::string> synonyms
+{
+  {"pri",   "priority"},
+  {"sched", "scheduled"},
+};
+
+////////////////////////////////////////////////////////////////////////////////
 // Priority is a UDA only on paper: everyone has it, so 'pr' is not just 'project'.
 static bool isBuiltin (const std::string& name)
 {
@@ -803,6 +812,21 @@ bool CLI2::canonicalize (
     }
 
     options.push_back (e->second);
+  }
+
+  // A synonym is as good as the full name: whatever else starts with the same
+  // letters, and whatever 'abbreviation.minimum' says.  Only an attribute with
+  // that very name, a UDA, comes first (above).
+  if (category == "attribute")
+  {
+    auto synonym = synonyms.find (value);
+    if (synonym != synonyms.end () &&
+        std::find (options.begin (), options.end (), synonym->second) != options.end ())
+    {
+      canonicalized = synonym->second;
+      _canonical_cache[cache_key] = canonicalized;
+      return true;
+    }
   }
 
   // Match against the options, throw away results.

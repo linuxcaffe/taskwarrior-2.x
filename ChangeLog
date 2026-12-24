@@ -60,6 +60,8 @@ Also new:
 - A UDA doesn't break the short name of a built-in attribute any more. With a UDA called
   sched_duration, 'sched:tomorrow' became part of the description, and 'wait:sched-8h' was
   "not a valid date". Now 'sched' is always 'scheduled'.
+- 'sched' and 'pri' are synonyms of 'scheduled' and 'priority', not abbreviations: they work
+  whatever abbreviation.minimum is. Only a UDA with exactly that name comes first.
 - If a short name does fit several attributes, 'add' and 'modify' warn that it became text,
   and a date that uses one is refused with the names that it could be.
 - 'undo' of an added or logged task works with an on-modify hook. The hook got an empty
