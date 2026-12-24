@@ -26,6 +26,7 @@
 
 #include <cmake.h>
 #include <TDB2.h>
+#include <fstream>
 #include <iostream>
 #include <sstream>
 #include <algorithm>
@@ -612,6 +613,7 @@ void TDB2::set_location (const std::string& location)
   completed.target (location + "/completed.data");
   undo.target      (location + "/undo.data");
   backlog.target   (location + "/backlog.data");
+  _synced_before = unknown;
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -836,9 +838,39 @@ void TDB2::update (
                                                taskName (task),
                                                task.misorderedText (pair)));
 
-  // Add task to backlog.
+  // Add task to backlog.  Composed even if it isn't kept: this is what refuses a
+  // date that can't be written, before anything is saved.
   if (add_to_backlog)
-    backlog.add_line (task.composeJSON () + '\n');
+  {
+    auto json = task.composeJSON ();
+    if (keeps_backlog ())
+      backlog.add_line (json + '\n');
+  }
+}
+
+////////////////////////////////////////////////////////////////////////////////
+// backlog.data holds the changes that a Taskserver doesn't have yet, so without
+// one it would only grow. A folder that did sync with one goes on keeping them:
+// if the server comes back, it must get what changed meanwhile. A folder that
+// never did sends all its tasks the first time.
+bool TDB2::keeps_backlog ()
+{
+  return Context::getContext ().config.get ("taskd.server") != "" ||
+         synced_before ();
+}
+
+////////////////////////////////////////////////////////////////////////////////
+// The server's sync key is the first line: a sync leaves only that.
+bool TDB2::synced_before ()
+{
+  if (_synced_before == unknown)
+  {
+    std::ifstream file (backlog._file._data);
+    std::string line;
+    _synced_before = std::getline (file, line) && line != "" && line[0] != '{' ? yes : no;
+  }
+
+  return _synced_before == yes;
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -979,26 +1011,32 @@ void TDB2::revert ()
     // Modify other data files accordingly.
     std::vector <std::string> p = pending.get_lines ();
     std::vector <std::string> c = completed.get_lines ();
-    std::vector <std::string> b = backlog.get_lines ();
+    auto keeps = keeps_backlog ();
+    std::vector <std::string> b;
+    if (keeps)
+      b = backlog.get_lines ();
 
     for (const auto& consequence : consequences)
     {
       auto other = Task (consequence.first).get ("uuid");
       revert_pending (p, other, consequence.second, true);
       revert_completed (p, c, other, consequence.second);
-      revert_backlog (b, other, consequence.first, consequence.second);
+      if (keeps)
+        revert_backlog (b, other, consequence.first, consequence.second);
     }
 
     revert_pending (p, uuid, prior);
     revert_completed (p, c, uuid, prior);
-    revert_backlog (b, uuid, current, prior);
+    if (keeps)
+      revert_backlog (b, uuid, current, prior);
 
     // Commit.  If processing makes it this far with no exceptions, then we're
     // done.
     File::write (undo._file._data, u);
     File::write (pending._file._data, p);
     File::write (completed._file._data, c);
-    File::write (backlog._file._data, b);
+    if (keeps)
+      File::write (backlog._file._data, b);
   }
   else
     std::cout << "No changes made.\n";
@@ -1283,7 +1321,8 @@ void TDB2::revert_backlog (
     }
   }
 
-  if (!found)
+  // Never synced, then it's only that the change is older than the server's setting.
+  if (!found && synced_before ())
     throw std::string ("Cannot undo change because the task was already synced.  Modify the task instead.");
 }
 

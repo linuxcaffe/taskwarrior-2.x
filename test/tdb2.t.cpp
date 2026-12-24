@@ -56,6 +56,9 @@ int main (int, char**)
     context.config.set ("gc", 1);
     context.config.set ("debug", 1);
 
+    // The backlog is only kept for a Taskserver.
+    context.config.set ("taskd.server", "localhost:1");
+
     context.tdb2.set_location (".");
 
     // Try reading an empty database.

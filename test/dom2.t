@@ -304,11 +304,19 @@ class TestDOMSync(TestCase):
 
     def test_dom_tw_syncneeded_true(self):
         """ DOM tw.syncneeded --> true """
+        self.t.config("taskd.server", "localhost:1")
         self.t("add foo")
         code, out, err = self.t("_get tw.syncneeded")
         self.assertEqual(code, 0)
         self.assertNotIn("0", out)
         self.assertIn("1", out)
+
+
+    def test_dom_tw_syncneeded_no_server(self):
+        """ DOM tw.syncneeded --> false, when there is no server to sync with """
+        self.t("add foo")
+        code, out, err = self.t("_get tw.syncneeded")
+        self.assertEqual(out, "0\n")
 
 
 class TestDOMDirectReferencesOnAddition(TestCase):

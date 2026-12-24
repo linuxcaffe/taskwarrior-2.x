@@ -40,6 +40,10 @@ work ('task diag' tells), and both machines finishing the same instance makes tw
 - sync.method=gittw or taskd chooses one, for those who have both. The default is auto.
 - 'task sync -m <note>' gives the commit a note.
 - 'task diag' shows which sync is in use. It works without GnuTLS too, but for the Taskserver.
+- backlog.data, the changes that a Taskserver doesn't have yet, is only kept if there is one,
+  where it used to grow for ever. The first sync with a server sends all tasks. A folder that
+  has synced with one before goes on keeping them, in case it comes back; 'task diag' says so,
+  and which file to remove if it won't.
 
 Also new:
 

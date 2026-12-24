@@ -111,6 +111,11 @@ nothing happens.  If you do not have connectivity, your task changes accumulate
 so that when you next run 'sync' with proper connectivity, the changes are
 properly handled, in the right order.
 
+Those changes are kept in the file 'backlog.data' in the data folder. Without a
+Taskserver nothing is kept there, unless the folder has synced with one before: it
+may come back. If it won't, you can remove that file; 'task diag' tells when there
+is one.
+
 Recurring tasks with 'r', new in version 2.7, need nothing special: an instance that
 is made by two clients is one task after a sync.
 

@@ -258,11 +258,16 @@ int CmdSync::taskserver (std::string& output)
   // completed.data, but not backlog.data.
   std::string payload = "";
   int upload_count = 0;
-  if (first_time_init)
+  if (first_time_init ||
+      ! Context::getContext ().tdb2.synced_before ())
   {
+    // Without a sync key, this folder is new to the server, and its backlog may
+    // lack the changes from before the server was set.
+
     // Delete backlog.data.  Because if we're uploading everything, the list of
     // deltas is meaningless.
-    Context::getContext ().tdb2.backlog._file.truncate ();
+    if (first_time_init)
+      Context::getContext ().tdb2.backlog._file.truncate ();
 
     auto all_tasks = Context::getContext ().tdb2.all_tasks ();
     for (auto& i : all_tasks)

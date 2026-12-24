@@ -140,6 +140,10 @@ public:
   void clear ();
   void dump ();
 
+  // Whether changes are kept in backlog.data, and whether it was ever synced.
+  bool keeps_backlog ();
+  bool synced_before ();
+
 private:
   void gather_changes ();
   void update (Task&, const bool, const bool addition = false, const bool quiet = false);
@@ -161,6 +165,7 @@ private:
   std::string        _location;
   int                _id;
   std::vector <Task> _changes;
+  enum { unknown, yes, no } _synced_before {unknown};
 };
 
 #endif

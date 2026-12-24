@@ -65,8 +65,11 @@ int CmdStats::execute (std::string& output)
   // Go get the file sizes.
   size_t dataSize = Context::getContext ().tdb2.pending._file.size ()
                   + Context::getContext ().tdb2.completed._file.size ()
-                  + Context::getContext ().tdb2.undo._file.size ()
-                  + Context::getContext ().tdb2.backlog._file.size ();
+                  + Context::getContext ().tdb2.undo._file.size ();
+
+  // Only there for a Taskserver.
+  if (Context::getContext ().tdb2.backlog._file.exists ())
+    dataSize += Context::getContext ().tdb2.backlog._file.size ();
 
   // Count the undo transactions.
   std::vector <std::string> undoTxns = Context::getContext ().tdb2.undo.get_lines ();

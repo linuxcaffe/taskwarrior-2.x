@@ -251,6 +251,19 @@ int CmdDiagnostics::execute (std::string& output)
     out << error << '\n';
   }
 
+  // Kept for a server that isn't there: say so, because it only grows.
+  if (Context::getContext ().config.get ("taskd.server") == "" &&
+      Context::getContext ().tdb2.synced_before ())
+  {
+    auto lines = Context::getContext ().tdb2.backlog.get_lines ();
+    auto count = std::count_if (lines.begin (), lines.end (), [](const auto& line) { return line[0] == '{'; });
+    out << "    Backlog: "
+        << format (count == 1 ? "{1} change" : "{1} changes", static_cast <int> (count))
+        << " kept for a Taskserver that isn't set. If you won't use it again, remove "
+        << Context::getContext ().tdb2.backlog._file._data
+        << '\n';
+  }
+
   out << "     Server: "
       << Context::getContext ().config.get ("taskd.server")
       << '\n';

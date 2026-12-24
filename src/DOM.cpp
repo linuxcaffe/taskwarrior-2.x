@@ -90,13 +90,21 @@ bool getDOM (const std::string& name, Variant& value)
     if (name == "tw.syncneeded")
     {
       value = Variant (0);
-      for (const auto& line : Context::getContext ().tdb2.backlog.get_lines ())
+      auto& tdb2 = Context::getContext ().tdb2;
+      if (tdb2.keeps_backlog ())
       {
-        if (line[0] == '{')
+        for (const auto& line : tdb2.backlog.get_lines ())
         {
-          value = Variant (1);
-          break;
+          if (line[0] == '{')
+          {
+            value = Variant (1);
+            break;
+          }
         }
+
+        // The first sync sends every task, also those from before there was a server.
+        if (! tdb2.synced_before () && tdb2.all_tasks ().size ())
+          value = Variant (1);
       }
 
       return true;
