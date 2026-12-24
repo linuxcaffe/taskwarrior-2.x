@@ -47,6 +47,7 @@ work ('task diag' tells), and both machines finishing the same instance makes tw
 
 Also new:
 
+- A date UDA that 2.6 wrote in ISO form, because it didn't know the UDA, is read as that date.
 - uda.<name>.<value>.indicator sets the symbol that <name>.indicator shows for one
   value of a UDA. Other values show uda.<name>.indicator, as before.
 - Date columns have a 'nice' format: due.nice shows Yesterday, Today, Tomorrow 3pm,
