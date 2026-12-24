@@ -25,9 +25,9 @@ New Features in Taskwarrior 2.7.0
     shows what each would become, and asks before it changes anything.
 
     Do you share tasks with a machine that has Taskwarrior 2.6? Install the
-    recurrence-overhaul hook there first, 3.3.0 or later. Without it, a new
-    recurring task stops the reports of 2.6.2 and 2.6.3, and one with only a
-    scheduled date is deleted.
+    recurrence-overhaul hook there first, 3.3.0 or later, and 2.6.4. Without the
+    hook, 2.6.4 leaves the new recurring tasks alone, but 2.6.2 and 2.6.3 make
+    stray copies, and their reports stop once a date has passed.
 
   Dates and symbols
 

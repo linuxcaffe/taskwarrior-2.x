@@ -46,9 +46,9 @@ own test suite, including the tests that came with those fixes.
 
 2.7 and 2.6 can work on the same tasks, with one condition: **recurring tasks made by 2.7 need the
 [recurrence-overhaul hook](https://github.com/linuxcaffe/tw-recurrence_overhaul-hook), 3.3.0 or later, on every
-2.6 machine.** It gives 2.6 the same recurrence. If you don't want the hook there, set `recurrence=no` in its
-`.taskrc`: with neither, 2.6.2 and 2.6.3 stop every report on such a task, and delete one that has only a scheduled
-date. On 2.7 the hook isn't needed, and from 3.3.0 on it stands aside.
+2.6 machine** to come back there. It gives 2.6 the same recurrence. Without the hook, 2.6.4 shows such tasks and
+leaves them alone. 2.6.2 and 2.6.3 don't: they make a stray copy, stop every report once the date has passed, and
+delete a template that has only a scheduled date. Update those, or set `recurrence=no` in their `.taskrc`. On 2.7 the hook isn't needed, and from 3.3.0 on it stands aside.
 
 ### Try it
 
@@ -58,17 +58,24 @@ On Linux, into `~/.local`, with no sudo:
 curl -fsSL https://raw.githubusercontent.com/linuxcaffe/taskwarrior-2.6/main/install.sh | TASK_REF=2.7-dev bash
 ```
 
-Put `TASK_REF=release` there to go back to 2.6.3. It's in daily use here, on a laptop and a phone, but it isn't a
+Put `TASK_REF=release` there to go back to 2.6.4. It's in daily use here, on a laptop and a phone, but it isn't a
 release yet: back up `~/.task` first.
 
-## What's in 2.6.3
+## What's in 2.6.4
 
-[Released on 2026-12-22](https://github.com/linuxcaffe/taskwarrior-2.x/releases/tag/v2.6.3). The next 2.6.x grows on
-the `2.6-dev` branch.
+[Released on 2026-12-23](https://github.com/linuxcaffe/taskwarrior-2.x/releases/tag/v2.6.4), a day after 2.6.3. The next
+2.6.x grows on the `2.6-dev` branch.
+
+- **Safe with the new recurring tasks.** Those made by the
+  [recurrence-overhaul hook](https://github.com/linuxcaffe/tw-recurrence_overhaul-hook), and by the coming 2.7, are left
+  alone where the hook isn't installed.
+- **No crash** when `TASKDATA` is set but empty: an error message says so.
+
+And from [2.6.3](https://github.com/linuxcaffe/taskwarrior-2.x/releases/tag/v2.6.3):
 
 - **Bug fixes from upstream.** About fifty fixes made upstream after 2.6.2, picked by hand onto 2.6
   wherever the 2.x code has the same bug. Each one keeps its original commit and author (`cherry picked
-  from commit …`). Most of this release is upstream's work, now in a 2.x build.
+  from commit …`). Most of 2.6.3 is upstream's work, now in a 2.x build.
 - **Bugs found in 2.6.2 and fixed here.** For example, `annotate` mangled backslashes (`C:\new` was stored
   with a newline), and a context defined as `a or b` made `task add` save "or" into the description.
 - **Builds clean** with CMake 4, current GCC, and clang 21 on Android (Termux), with no compiler warnings.

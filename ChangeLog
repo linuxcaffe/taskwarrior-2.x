@@ -27,9 +27,10 @@ same data. See RECURRENCE in 'man task'.
 - recurrence.rules=0 switches it off.
 
 If you share tasks with Taskwarrior 2.6: it needs recurrence-overhaul 3.3.0 there. Without
-it, set recurrence=no on 2.6.2 and 2.6.3: a new template stops their reports ("The
-recurrence value '' is not valid"), and one without a due date is deleted as expired.
-2.6.4 leaves both alone. Hook 3.3.0 stands aside for 2.7. To an older one, 2.7 leaves the
+it, 2.6.4 shows the new recurring tasks and leaves them alone, but 2.6.2 and 2.6.3 make a
+stray copy, stop every report once the date has passed ("The recurrence value '' is not
+valid"), and delete a template that has only a scheduled date. Update those, or set
+recurrence=no there. Hook 3.3.0 stands aside for 2.7. To an older one, 2.7 leaves the
 work ('task diag' tells), and both machines finishing the same instance makes two of the next.
 
 Also new:
@@ -45,13 +46,18 @@ Also new:
   allowed, and 'import' only warns. Tasks that already have such dates can still be modified.
 - The warnings about dates that are out of order name the task, and show the dates.
 
-2.6.4 -
+2.6.4 (2026-12-23)
 
+Three fixes. The first is for anyone who shares tasks with recurrence-overhaul or the
+coming Taskwarrior 2.7.
+
+- Recurring templates without 'recur', which those two make, are left alone. Without the
+  hook, 2.6.3 and older made a stray copy of the task, stopped every report once its
+  date had passed ("The recurrence value '' is not valid"), and deleted a template that
+  had only a scheduled date. 2.6 still needs the hook to make their next instances.
+- An empty TASKDATA environment variable gives an error message, not a crash.
 - 'udas' and '_udas' list a UDA once when its name, or one of its settings, starts
-  with 'type' (recurrence-overhaul's 'type' was listed twice)
-- Recurring templates without 'recur', made by recurrence-overhaul or Taskwarrior 2.7,
-  are left alone. Without the hooks they stopped every report with "The recurrence value
-  '' is not valid", and one without a due date was deleted.
+  with 'type' (recurrence-overhaul's 'type' was listed twice).
 
 2.6.3 (2026-12-22)
 

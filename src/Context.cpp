@@ -555,6 +555,10 @@ int Context::initialize (int argc, const char** argv)
     override = getenv ("TASKDATA");
     if (override)
     {
+      // Not the same as unset: a script that meant another folder shouldn't get the default one.
+      if (! *override)
+        throw std::string ("The TASKDATA environment variable is empty. Set it to a folder, or unset it.");
+
       data_dir = Directory (override);
       config.set ("data.location", data_dir._data);
       taskdata_overridden = true;

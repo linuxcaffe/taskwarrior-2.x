@@ -37,6 +37,7 @@ Context context;
 int main (int, char**)
 {
   UnitTest t (12);
+  Context::setContext (&context);
 
   // Ensure environment has no influence.
   unsetenv ("TASKDATA");

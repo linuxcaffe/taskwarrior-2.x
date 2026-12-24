@@ -71,6 +71,15 @@ class TestFeature559(TestCase):
         self.assertRegex(err, re.compile("Error:.+does not exist", re.DOTALL))
 
 
+class TestEmptyTaskdata(TestCase):
+    def test_empty_taskdata(self):
+        """An empty TASKDATA is an error, not a crash"""
+        t = Task()
+        t.env["TASKDATA"] = ""
+        code, out, err = t.runError("list")
+        self.assertIn("TASKDATA environment variable is empty", err)
+
+
 if __name__ == "__main__":
     from simpletap import TAPTestRunner
     unittest.main(testRunner=TAPTestRunner())
