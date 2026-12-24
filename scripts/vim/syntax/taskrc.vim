@@ -101,6 +101,7 @@ syn match taskrcGoodKey '^\s*\Vconfirmation='he=e-1
 syn match taskrcGoodKey '^\s*\Vcontext='he=e-1
 syn match taskrcGoodKey '^\s*\Vcontext.\S\{-}.\(read\|write\)='he=e-1
 syn match taskrcGoodKey '^\s*\Vcontext.\S\{-}.rc.\S\{-}='he=e-1
+syn match taskrcGoodKey '^\s*\Vdata.format='he=e-1
 syn match taskrcGoodKey '^\s*\Vdata.location='he=e-1
 syn match taskrcGoodKey '^\s*\Vdate.iso='he=e-1
 syn match taskrcGoodKey '^\s*\Vdateformat='he=e-1

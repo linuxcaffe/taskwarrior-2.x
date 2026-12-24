@@ -71,6 +71,7 @@ public:
   void parse (const std::string&);
   std::string composeF4 () const;
   std::string composeJSON (bool decorate = false) const;
+  std::string composeLine (bool json) const;
 
   // Status values.
   enum status {pending, completed, deleted, recurring, waiting};

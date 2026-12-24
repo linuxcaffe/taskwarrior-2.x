@@ -862,6 +862,16 @@ void Task::parseJSON (const json::object* root_obj)
       {
         auto text = i.second->dump ();
         Lexer::dequote (text);
+
+        // A JSON number is dumped with six decimals: 5 stays 5, not 5.000000.
+        if (i.second->type () == json::j_number &&
+            text.find ('.') != std::string::npos)
+        {
+          text.erase (text.find_last_not_of ('0') + 1);
+          if (text.back () == '.')
+            text.pop_back ();
+        }
+
         set (i.first, text);
       }
     }
@@ -1186,6 +1196,50 @@ std::string Task::composeJSON (bool decorate /*= false*/) const
 
   out << '}';
   return out.str ();
+}
+
+////////////////////////////////////////////////////////////////////////////////
+// The task as a line of a data file: JSON, as 'task export' has it but for the computed
+// id and urgency, or F4.
+//
+// A task that wouldn't be the same when read back from JSON (a date that isn't one, a
+// number with more decimals than are read) is written as F4, so nothing is ever lost.
+std::string Task::composeLine (bool json) const
+{
+  if (json)
+  {
+    try
+    {
+      auto line = composeJSON ();
+      Task copy (line);
+
+      auto same = [] (const Task& one, const Task& other)
+      {
+        for (const auto& i : one.data)
+        {
+          auto value = other.get (i.first);
+          if (i.second != value &&
+              (Task::attributes[i.first] != "numeric" ||
+               value == ""                            ||
+               strtod (i.second.c_str (), nullptr) != strtod (value.c_str (), nullptr)))
+            return false;
+        }
+
+        return true;
+      };
+
+      if (same (*this, copy) && same (copy, *this))
+        return line;
+    }
+
+    catch (const std::string&)
+    {
+    }
+
+    Context::getContext ().debug (format ("Task {1} can't be written as JSON, so it's written as F4.", get ("uuid")));
+  }
+
+  return composeF4 ();
 }
 
 ////////////////////////////////////////////////////////////////////////////////

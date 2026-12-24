@@ -134,6 +134,7 @@ int CmdShow::execute (std::string& output)
     " complete.all.tags"
     " confirmation"
     " context"
+    " data.format"
     " data.location"
     " dateformat"
     " dateformat.annotation"

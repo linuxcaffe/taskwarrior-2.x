@@ -258,6 +258,24 @@ void TF2::clear_lines ()
 }
 
 ////////////////////////////////////////////////////////////////////////////////
+// Whether tasks are written as JSON lines.  Both formats are always read.
+static bool writes_json ()
+{
+  auto wanted = Context::getContext ().config.get ("data.format");
+  if (wanted != "json" && wanted != "ff4")
+    throw format ("The 'data.format' setting may be 'ff4' or 'json', not '{1}'.", wanted);
+
+  return wanted == "json";
+}
+
+////////////////////////////////////////////////////////////////////////////////
+// Whether this line of pending.data or completed.data, in either format, is that task.
+static bool is_task (const std::string& line, const std::string& uuid)
+{
+  return line.find ((line[0] == '{' ? "\"uuid\":\"" : "uuid:\"") + uuid + '"') != std::string::npos;
+}
+
+////////////////////////////////////////////////////////////////////////////////
 // Top-down recomposition.
 void TF2::commit ()
 {
@@ -268,6 +286,15 @@ void TF2::commit ()
     if (!_modified_tasks.size () && !_purged_tasks.size () &&
         (_added_tasks.size () || _added_lines.size ()))
     {
+      // Composed before the file is touched: a failure here changes nothing.
+      std::vector <std::string> composed;
+      if (_added_tasks.size ())
+      {
+        auto json = writes_json ();
+        for (auto& task : _added_tasks)
+          composed.push_back (task.composeLine (json) + '\n');
+      }
+
       if (_file.open ())
       {
         if (Context::getContext ().config.getBoolean ("locking"))
@@ -275,8 +302,8 @@ void TF2::commit ()
 
         // Write out all the added tasks.
         _file.append (std::string(""));  // Seek to end of file
-        for (auto& task : _added_tasks)
-          _file.write_raw (task.composeF4 () + "\n");
+        for (auto& line : composed)
+          _file.write_raw (line);
 
         _added_tasks.clear ();
 
@@ -290,6 +317,18 @@ void TF2::commit ()
     }
     else
     {
+      // Only write out _tasks, because any deltas have already been applied.
+      // Composed before the file is truncated: a failure here changes nothing.
+      std::vector <std::string> composed;
+      if (_tasks.size ())
+      {
+        auto json = writes_json ();
+        for (auto& task : _tasks)
+          // Skip over the tasks that are marked to be purged
+          if (_purged_tasks.find (task.get ("uuid")) == _purged_tasks.end ())
+            composed.push_back (task.composeLine (json) + '\n');
+      }
+
       if (_file.open ())
       {
         if (Context::getContext ().config.getBoolean ("locking"))
@@ -298,12 +337,9 @@ void TF2::commit ()
         // Truncate the file and rewrite.
         _file.truncate ();
 
-        // Only write out _tasks, because any deltas have already been applied.
         _file.append (std::string(""));  // Seek to end of file
-        for (auto& task : _tasks)
-          // Skip over the tasks that are marked to be purged
-          if (_purged_tasks.find (task.get ("uuid")) == _purged_tasks.end ())
-            _file.write_raw (task.composeF4 () + '\n');
+        for (auto& line : composed)
+          _file.write_raw (line);
 
         // Write out all the added lines.
         _file.append (_added_lines);
@@ -878,6 +914,10 @@ void TDB2::commit ()
 {
   Timer timer;
 
+  // A wrong setting is refused before anything is written.
+  if (changed ())
+    writes_json ();
+
   // Ignore harmful signals.
   signal (SIGHUP,    SIG_IGN);
   signal (SIGINT,    SIG_IGN);
@@ -930,6 +970,8 @@ void TDB2::get_changes (std::vector <Task>& changes)
 ////////////////////////////////////////////////////////////////////////////////
 void TDB2::revert ()
 {
+  writes_json ();  // A wrong setting is refused before anything is written.
+
   // Extract the details of the last txn, and roll it back.
   std::vector <std::string> u = undo.get_lines ();
   std::string uuid;
@@ -1208,19 +1250,17 @@ void TDB2::revert_pending (
   const std::string& prior,
   bool quiet /* = false */)
 {
-  std::string uuid_att = "uuid:\"" + uuid + '"';
-
   // is 'current' in pending?
   for (auto task = p.begin (); task != p.end (); ++task)
   {
-    if (task->find (uuid_att) != std::string::npos)
+    if (is_task (*task, uuid))
     {
       Context::getContext ().debug ("TDB::revert - task found in pending.data");
 
       // Either revert if there was a prior state, or remove the task.
       if (prior != "")
       {
-        *task = prior;
+        *task = Task (prior).composeLine (writes_json ());
         if (! quiet)
           std::cout << STRING_TDB2_REVERTED << '\n';
       }
@@ -1243,25 +1283,23 @@ void TDB2::revert_completed (
   const std::string& uuid,
   const std::string& prior)
 {
-  std::string uuid_att = "uuid:\"" + uuid + '"';
-
   // is 'current' in completed?
   for (auto task = c.begin (); task != c.end (); ++task)
   {
-    if (task->find (uuid_att) != std::string::npos)
+    if (is_task (*task, uuid))
     {
       Context::getContext ().debug ("TDB::revert_completed - task found in completed.data");
 
       // Either revert if there was a prior state, or remove the task.
       if (prior != "")
       {
-        *task = prior;
-        if (task->find ("status:\"pending\"")   != std::string::npos ||
-            task->find ("status:\"waiting\"")   != std::string::npos ||
-            task->find ("status:\"recurring\"") != std::string::npos)
+        *task = Task (prior).composeLine (writes_json ());
+        if (prior.find ("status:\"pending\"")   != std::string::npos ||
+            prior.find ("status:\"waiting\"")   != std::string::npos ||
+            prior.find ("status:\"recurring\"") != std::string::npos)
         {
+          p.push_back (*task);
           c.erase (task);
-          p.push_back (prior);
           std::cout << STRING_TDB2_REVERTED << '\n';
           Context::getContext ().debug ("TDB::revert_completed - task belongs in pending.data");
         }

@@ -207,6 +207,24 @@ shell meta character, which will be properly expanded.
 Note that the TASKDATA environment variable overrides this setting.
 
 .TP
+.B data.format=ff4|json
+.RS
+How tasks are written to pending.data and completed.data. "ff4", the default, is
+the format of every Taskwarrior 2. "json" writes each task as a line of JSON, as
+\(aqtask export\(aq shows it but without the id and urgency, so that other programs can
+read the files. Both are always read, also mixed in one file, and a file changes to
+the format that is set as its tasks are written. A task that JSON can't hold exactly
+stays in the ff4 format.
+
+Only read the files with other programs. To change a task use task, or
+\(aqtask import\(aq: a change made in the file itself skips the hooks and undo.
+
+Taskwarrior 2.6 reads JSON lines too, but writes ff4, and its \(aqundo\(aq doesn't find
+a task that is a JSON line. If you sync with gittw, every machine needs gittw 0.14.0
+or later before one of them uses "json": older ones can lose tasks in a merge.
+.RE
+
+.TP
 .B hooks.location=$HOME/.task/hooks
 This is a path to the hook scripts directory. By default it is ~/.task/hooks.
 

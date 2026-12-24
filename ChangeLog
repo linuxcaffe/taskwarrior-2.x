@@ -45,9 +45,24 @@ work ('task diag' tells), and both machines finishing the same instance makes tw
   has synced with one before goes on keeping them, in case it comes back; 'task diag' says so,
   and which file to remove if it won't.
 
+data.format=json writes pending.data and completed.data as JSON lines, a task on each, as
+'task export' shows it but without the id and urgency. jq, a database or a short script can
+then read your tasks:
+
+    jq -r 'select(.status == "pending") | .description' ~/.task/pending.data
+
+- The default is ff4, the format of every Taskwarrior 2. Both are always read, also mixed.
+- A file changes format as its tasks are written, and back if the setting is changed back.
+  A task that JSON can't hold exactly stays as it is. undo.data and backlog.data don't change.
+- Read the files with anything, but change tasks with task.
+- 2.6 reads JSON lines, and writes ff4. Its 'undo' doesn't find a task that is a JSON line.
+- If you sync with gittw, every machine needs gittw 0.14.0 or later before one of them uses
+  json. Older ones can lose tasks in a merge.
+
 Also new:
 
 - A date UDA that 2.6 wrote in ISO form, because it didn't know the UDA, is read as that date.
+- A number UDA that goes through a hook or an import stays 5, where it became 5.000000.
 - uda.<name>.<value>.indicator sets the symbol that <name>.indicator shows for one
   value of a UDA. Other values show uda.<name>.indicator, as before.
 - Date columns have a 'nice' format: due.nice shows Yesterday, Today, Tomorrow 3pm,

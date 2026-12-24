@@ -76,6 +76,7 @@ std::string configurationDefaults =
   "\n"
   "# Files\n"
   "data.location=~/.task\n"
+  "data.format=ff4                                # ff4 or json: how tasks are written. Both are read\n"
   "locking=1                                      # Use file-level locking\n"
   "gc=1                                           # Garbage-collect data files - DO NOT CHANGE unless you are sure\n"
   "exit.on.missing.db=0                           # Whether to exit if ~/.task is not found\n"
