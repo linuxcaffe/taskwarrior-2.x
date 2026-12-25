@@ -18,6 +18,8 @@ jobs:
     name: ${{ matrix.os }}, ${{ matrix.cxx }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
+    outputs:
+      passed: ${{ steps.test.outputs.passed }}
     strategy:
       fail-fast: false
       matrix:
@@ -50,6 +52,7 @@ jobs:
       - name: Build the tests
         run: make -j"$(nproc)" build_tests
       - name: Test
+        id: test
         working-directory: test
         run: |
           status=0
@@ -59,6 +62,7 @@ jobs:
           # A test file that stops before its first result reports no failure: look for those
           silent=$(awk '/^# [^ ]+\.t(\.exe)?$/ {f=$2; n[f]+=0} /^(not )?ok / {n[f]++} /^1\.\.0/ {n[f]++} END {for (f in n) if (!n[f]) print f}' all.log)
           [ -z "$silent" ] || { echo "No results from:" $silent; status=1; }
+          echo "passed=$(./problems --summary | sed -n 's/^Passed: *//p')" >> "$GITHUB_OUTPUT"
           exit $status
       - name: Keep the log of a failed run
         if: failure()
@@ -68,3 +72,13 @@ jobs:
           path: |
             build.log
             test/all.log
+
+  badge:
+    needs: tests
+    if: ${{ !cancelled() && github.event_name == 'push' && contains(fromJSON('["2.6-dev", "2.7-dev"]'), github.ref_name) }}
+    permissions:
+      contents: write
+    uses: linuxcaffe/awesome-taskwarrior/.github/workflows/count-badge.yml@main
+    with:
+      result: ${{ needs.tests.result }}
+      passed: ${{ needs.tests.outputs.passed }}
