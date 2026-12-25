@@ -1,64 +1,70 @@
+# Builds with no warnings, and passes the whole test suite: on the Ubuntu LTS that ships 2.6.2, and on the newest.
 name: tests
-on: [push, pull_request]
+on:
+  push:
+    branches: [2.6-dev, 2.7-dev, 'ci-*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   tests:
+    name: ${{ matrix.os }}, ${{ matrix.cxx }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         include:
-          - name: "Centos 8"
-            runner: ubuntu-latest
-            dockerfile: centos8
-          - name: "Fedora 32"
-            runner: ubuntu-latest
-            dockerfile: fedora32
-          - name: "Fedora 33"
-            runner: ubuntu-latest
-            dockerfile: fedora33
-          - name: "Fedora 34"
-            runner: ubuntu-latest
-            dockerfile: fedora34
-          - name: "Fedora 35"
-            runner: ubuntu-latest
-            dockerfile: fedora35
-          - name: "Debian Testing"
-            runner: ubuntu-latest
-            dockerfile: debiantesting
-          - name: "Ubuntu 18.04"
-            runner: ubuntu-latest
-            dockerfile: ubuntu1804
-          - name: "Ubuntu 20.04"
-            runner: ubuntu-latest
-            dockerfile: ubuntu2004
-          - name: "Ubuntu 21.04"
-            runner: ubuntu-latest
-            dockerfile: ubuntu2104
-          - name: "Ubuntu 21.10"
-            runner: ubuntu-latest
-            dockerfile: ubuntu2110
-          - name: "OpenSUSE 15"
-            runner: ubuntu-latest
-            dockerfile: opensuse15
-          - name: "Archlinux Base (Rolling)"
-            runner: ubuntu-latest
-            dockerfile: arch
-          - name: "Mac OS X 10.13"
-            runner: macos-latest
-            dockerfile: osx
-    runs-on: ${{ matrix.runner }}
-    continue-on-error: ${{ matrix.continue-on-error == true }}
+          - {os: ubuntu-24.04, cc: gcc, cxx: g++}
+          - {os: ubuntu-latest, cc: gcc, cxx: g++}
+          - {os: ubuntu-latest, cc: clang, cxx: clang++}
+    env:
+      CC: ${{ matrix.cc }}
+      CXX: ${{ matrix.cxx }}
     steps:
-      - uses: actions/checkout@v2
-      - name: Build ${{ matrix.name }}
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+      - name: Install what the build needs
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq cmake "$CXX_PACKAGE" uuid-dev libgnutls28-dev faketime
         env:
-          DOCKER_REGISTRY: docker.pkg.github.com
-          DOCKER_CACHE_IMAGE: docker.pkg.github.com/${{ github.repository }}/taskwarrior_cache
-          GITHUB_USER: ${{ github.actor }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          CONTAINER: ${{ matrix.dockerfile }}
-        run: if [[ $CONTAINER != "osx" ]]; then docker-compose build test-$CONTAINER ; fi
-      - name: Test ${{ matrix.name }}
-        run: if [[ $CONTAINER != "osx" ]]; then docker-compose run test-$CONTAINER; else bash test/scripts/test_osx.sh ; fi
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          CONTAINER: ${{ matrix.dockerfile }}
+          CXX_PACKAGE: ${{ matrix.cc == 'clang' && 'clang' || 'g++' }}
+      - name: Build
+        run: |
+          set -o pipefail
+          "$CXX" --version | head -1; cmake --version | head -1
+          cmake -DCMAKE_BUILD_TYPE=Release .
+          make -j"$(nproc)" 2>&1 | tee build.log
+          src/task --version
+      - name: No warnings
+        run: "! grep -n 'warning:' build.log"
+      - name: Build the tests
+        run: make -j"$(nproc)" build_tests
+      - name: Test
+        working-directory: test
+        run: |
+          status=0
+          ./run_all || status=$?
+          echo; ./problems || true
+          echo; grep -aE '^# \S+\.t|^not ok' all.log | grep -aB1 '^not ok' | grep -avE '# TODO|^--' || true
+          # A test file that stops before its first result reports no failure: look for those
+          silent=$(awk '/^# [^ ]+\.t(\.exe)?$/ {f=$2; n[f]+=0} /^(not )?ok / {n[f]++} /^1\.\.0/ {n[f]++} END {for (f in n) if (!n[f]) print f}' all.log)
+          [ -z "$silent" ] || { echo "No results from:" $silent; status=1; }
+          exit $status
+      - name: Keep the log of a failed run
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: log-${{ matrix.os }}-${{ matrix.cc }}
+          path: |
+            build.log
+            test/all.log
