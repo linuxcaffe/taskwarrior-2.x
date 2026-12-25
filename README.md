@@ -1,6 +1,6 @@
 # Taskwarrior 2
 
-**2.6** [![2.6 tests](https://github.com/linuxcaffe/taskwarrior-2.x/actions/workflows/tests.yaml/badge.svg?branch=2.6-dev)](https://github.com/linuxcaffe/taskwarrior-2.x/actions/workflows/tests.yaml?query=branch%3A2.6-dev) &nbsp; **2.7, in development** [![2.7 tests](https://github.com/linuxcaffe/taskwarrior-2.x/actions/workflows/tests.yaml/badge.svg?branch=2.7-dev)](https://github.com/linuxcaffe/taskwarrior-2.x/actions/workflows/tests.yaml?query=branch%3A2.7-dev)
+**2.6** [![2.6 tests](https://raw.githubusercontent.com/linuxcaffe/taskwarrior-2.x/badges/tests-2.6-dev.svg)](https://github.com/linuxcaffe/taskwarrior-2.x/actions/workflows/tests.yaml?query=branch%3A2.6-dev) &nbsp; **2.7, in development** [![2.7 tests](https://raw.githubusercontent.com/linuxcaffe/taskwarrior-2.x/badges/tests-2.7-dev.svg)](https://github.com/linuxcaffe/taskwarrior-2.x/actions/workflows/tests.yaml?query=branch%3A2.7-dev)
 
 People have found surprising ways to extend Taskwarrior. They pull issues from GitHub and Jira into it,
 track time with Timewarrior, and turn tasks into calendar events, ledger entries and journal notes. They
