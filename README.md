@@ -1,5 +1,7 @@
 # Taskwarrior 2
 
+**2.6** [![2.6 tests](https://github.com/linuxcaffe/taskwarrior-2.x/actions/workflows/tests.yaml/badge.svg?branch=2.6-dev)](https://github.com/linuxcaffe/taskwarrior-2.x/actions/workflows/tests.yaml?query=branch%3A2.6-dev) &nbsp; **2.7, in development** [![2.7 tests](https://github.com/linuxcaffe/taskwarrior-2.x/actions/workflows/tests.yaml/badge.svg?branch=2.7-dev)](https://github.com/linuxcaffe/taskwarrior-2.x/actions/workflows/tests.yaml?query=branch%3A2.7-dev)
+
 People have found surprising ways to extend Taskwarrior. They pull issues from GitHub and Jira into it,
 track time with Timewarrior, and turn tasks into calendar events, ledger entries and journal notes. They
 sync `~/.task` between machines with git, and they've built dozens of reports, themes, clients and phone
@@ -138,6 +140,10 @@ Every change on `2.6-dev` gets the same checks:
 - Taskwarrior's own test suite passes (about 4,000 tests), and so do the test suites of vit and tw-web,
   which read `task`'s output;
 - a differential run against 2.6.2 shows identical output, apart from the bug being gone.
+
+GitHub repeats the build and the suite in public after every push, for 2.6 and 2.7, on Ubuntu 24.04 and the newest
+Ubuntu, with gcc and clang. One warning or one failed test turns the badge at the top red. (The few tests that need a
+running Taskserver are skipped there.)
 
 Before a release, the same build and suite also run on an Android phone (Termux, CMake 4, clang 21).
 
