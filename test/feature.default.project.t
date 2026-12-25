@@ -182,7 +182,7 @@ class TestDefaultProject(TestCase):
         code, out, err = self.t(id, "info")
 
         self.assertIn(DESC, out)
-        self.assertIn("Parent task", out)  # is a child task
+        self.assertRegex(out, r"Template\s+[0-9a-f]{8}-")  # is an instance: 2.7 links it to its template
         self.assertIn(self.default_project, out)
 
     def test_recurring_default_project(self):
