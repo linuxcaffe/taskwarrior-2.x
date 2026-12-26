@@ -53,6 +53,8 @@ JSON lines.
 
   It's off unless you set it, both formats are always read, and setting it back to `ff4` changes the files back as
   they're written. Only read the files that way: change tasks with `task`, so that hooks and `undo` work.
+- **The configuration as JSON.** `task _show json` prints every setting in effect as one JSON object, defaults and
+  included files too: `task _show json | jq -r '."data.location"'`. 2.6 refuses it, and `task _show` is as before.
 - **A symbol for each value of a UDA.** `uda.user.alice.indicator=A` shows A in the `user.indicator` column for
   `user:alice`. Other values show `uda.user.indicator`, as before. 2.6 accepts the setting and ignores it.
 - **Dates as people say them.** `due.nice` in a report's columns shows Yesterday, Today, Tomorrow 3pm, Thursday,

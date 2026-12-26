@@ -26,6 +26,7 @@
 
 #include <cmake.h>
 #include <CmdShow.h>
+#include <cstdio>
 #include <vector>
 #include <sstream>
 #include <algorithm>
@@ -33,6 +34,7 @@
 #include <main.h>
 #include <Context.h>
 #include <FS.h>
+#include <JSON.h>
 #include <Table.h>
 #include <util.h>
 
@@ -410,27 +412,69 @@ int CmdShow::execute (std::string& output)
 }
 
 ////////////////////////////////////////////////////////////////////////////////
+// json::encode leaves the rarer control characters, such as the ESC of a color, which JSON doesn't allow.
+static std::string encodeAll (const std::string& input)
+{
+  std::string output;
+  for (unsigned char c : json::encode (input))
+  {
+    if (c < 0x20)
+    {
+      char escaped[7];
+      snprintf (escaped, sizeof (escaped), "\\u%04x", c);
+      output += escaped;
+    }
+    else
+      output += c;
+  }
+
+  return output;
+}
+
+////////////////////////////////////////////////////////////////////////////////
 CmdShowRaw::CmdShowRaw ()
 {
   _keyword     = "_show";
-  _usage       = "task          _show";
+  _usage       = "task          _show [json]";
   _description = "Shows all configuration settings in a machine-readable format";
   _read_only   = true;
   _displays_id = false;
+  _accepts_miscellaneous = true;
   _category    = Command::Category::internal;
 }
 
 ////////////////////////////////////////////////////////////////////////////////
+// 'json' gives one object, {"name":"value", ...}, a setting on each line. Every value is a string, as in the
+// name=value form. 2.6 refuses the argument and prints nothing, so a script can try it and fall back.
 int CmdShowRaw::execute (std::string& output)
 {
+  bool as_json = false;
+  for (auto& word : Context::getContext ().cli2.getWords ())
+  {
+    if (word != "json" || as_json)
+      throw format ("The '{1}' command does not allow '{2}'.", _keyword, word);
+    as_json = true;
+  }
+
   // Get all the settings and sort alphabetically by name.
   auto all = Context::getContext ().config.all ();
   std::sort (all.begin (), all.end ());
 
   // Display them all.
   std::stringstream out;
-  for (auto& i : all)
-    out << i << '=' << Context::getContext ().config.get (i) << '\n';
+  if (as_json)
+  {
+    std::string separator = "{\n";
+    for (auto& i : all)
+    {
+      out << separator << '"' << encodeAll (i) << "\":\"" << encodeAll (Context::getContext ().config.get (i)) << '"';
+      separator = ",\n";
+    }
+    out << (all.empty () ? "{}\n" : "\n}\n");
+  }
+  else
+    for (auto& i : all)
+      out << i << '=' << Context::getContext ().config.get (i) << '\n';
 
   output = out.str ();
   return 0;

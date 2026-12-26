@@ -627,9 +627,14 @@ Shows only the IDs of matching tasks, in the form of a list.
 Deprecated in favor of _unique.
 
 .TP
-.B task _show
+.B task _show [json]
 Shows the combined defaults and overrides of the configuration settings, for use
-by third-party applications.
+by third-party applications. Each is a line, name=value. With "json" they are one
+JSON object instead, and every value is a string:
+
+  task _show json | jq \-r '."data.location"'
+
+Taskwarrior 2.6 has no "json" here: it prints nothing, and exits with an error.
 
 .TP
 .B task <filter> _unique <attribute>

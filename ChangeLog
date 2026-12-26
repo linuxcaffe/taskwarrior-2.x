@@ -61,6 +61,8 @@ then read your tasks:
 
 Also new:
 
+- 'task _show json' gives the configuration as one JSON object, for scripts. '_show' is
+  unchanged. 2.6 refuses the argument and prints nothing, so a script can fall back.
 - 'task export <report>' works out each urgency once, not twice, when the report sorts by it.
 - A number UDA that goes through a hook or an import stays 5, where it became 5.000000.
 - uda.<name>.<value>.indicator sets the symbol that <name>.indicator shows for one

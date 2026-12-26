@@ -26,6 +26,7 @@
 #
 ###############################################################################
 
+import json
 import sys
 import os
 import unittest
@@ -82,6 +83,37 @@ class TestShowHelperCommand(TestCase):
         code, out, err = self.t("_show")
         self.assertIn("debug=0\n", out)
         self.assertIn("verbose=", out)
+
+    def test_show_helper_json(self):
+        """Verify '_show json' has the same settings and values as _show"""
+        self.t.config("foo.quoted", 'a "b" c')
+        self.t.config("foo.equals", "status:pending x=1")
+        self.t.config("foo.path", "/tmp/é")
+        with open(self.t.taskrc, "a") as rc:
+            rc.write("foo.escape=\x1b[1mbold\n")
+            rc.write("foo.tab=a\tb\n")
+            rc.write("foo.empty=\n")
+        code, plain, err = self.t("_show")
+        code, out, err = self.t("_show json")
+        settings = json.loads(out)
+        self.assertEqual(settings, dict(l.split("=", 1) for l in plain.split("\n") if l))
+        self.assertEqual(settings["foo.quoted"], 'a "b" c')
+        self.assertEqual(settings["foo.escape"], "\x1b[1mbold")
+        self.assertEqual(settings["foo.empty"], "")
+        self.assertEqual(settings["debug"], "0")
+        self.assertEqual(len(out.splitlines()), len(settings) + 2)
+
+    def test_show_helper_json_overrides(self):
+        """Verify '_show json' includes command line overrides"""
+        code, out, err = self.t("rc.foo:bar _show json")
+        self.assertEqual(json.loads(out)["foo"], "bar")
+
+    def test_show_helper_other_args(self):
+        """Verify _show refuses any other argument, and prints nothing"""
+        for args in ("xml", "json json", "json xml", "data.location"):
+            code, out, err = self.t.runError("_show " + args)
+            self.assertIn("The '_show' command does not allow", err)
+            self.assertEqual(out, "")
 
 
 if __name__ == "__main__":
