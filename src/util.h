@@ -64,6 +64,7 @@ bool nontrivial (const std::string&);
 const char* optionalBlankLine ();
 void setHeaderUnderline (Table&);
 bool extractLongInteger (const std::string&, long&);
+const std::string encodeJSON (const std::string&);
 
 #endif
 ////////////////////////////////////////////////////////////////////////////////

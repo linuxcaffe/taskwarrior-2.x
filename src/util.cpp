@@ -54,6 +54,7 @@
 #include <Lexer.h>
 #include <unicode.h>
 #include <utf8.h>
+#include <JSON.h>
 #include <util.h>
 #include <main.h>
 
@@ -317,3 +318,26 @@ bool extractLongInteger (const std::string& input, long& output)
   output = strtol (input.c_str (), nullptr, 10);
   return (format ("{1}", output) == input);
 }
+
+////////////////////////////////////////////////////////////////////////////////
+// json::encode escapes only the control characters with a short form, such as \n.  JSON
+// doesn't allow the others as they are either, such as the ESC of a pasted color.
+const std::string encodeJSON (const std::string& input)
+{
+  std::string output;
+  for (unsigned char c : json::encode (input))
+  {
+    if (c < 0x20)
+    {
+      char escaped[7];
+      snprintf (escaped, sizeof (escaped), "\\u%04x", c);
+      output += escaped;
+    }
+    else
+      output += c;
+  }
+
+  return output;
+}
+
+////////////////////////////////////////////////////////////////////////////////
