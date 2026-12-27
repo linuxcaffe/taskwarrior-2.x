@@ -231,6 +231,45 @@ class TestExportInvalidDate(TestCase):
             self.assertIn('due:"abc"', f.read())
 
 
+class TestExportControlCharacters(TestCase):
+    """A control character, such as the ESC of a pasted color, is escaped: JSON doesn't allow it as it is"""
+    text = "red \x1b[31mtext\x07 \x01\x1f\ttab /slash \u00e9 \\u001b"
+
+    def setUp(self):
+        self.t = Task()
+
+    def test_export_is_valid_json(self):
+        """export escapes control characters in a description, annotation, project and UDA"""
+        self.t.config("uda.note.type", "string")
+        task = {"uuid": "00000001-0000-4000-8000-000000000000", "status": "pending", "entry": "20261201T000000Z",
+                "description": self.text, "project": "a\x1bb", "note": "c\x02d",
+                "annotations": [{"entry": "20261201T000000Z", "description": self.text}]}
+        self.t("import -", input=json.dumps(task))
+
+        code, out, err = self.t("export")
+        self.assertNotRegex(out, "[\x00-\x09\x0b-\x1f]")
+        found = json.loads(out)[0]
+        for name in ("description", "project", "note"):
+            self.assertEqual(found[name], task[name])
+        self.assertEqual(found["annotations"][0]["description"], self.text)
+
+        # What it exports, it imports: the same task again
+        self.t("import -", input=out)
+        again = json.loads(self.t("export")[1])[0]
+        for name in ("description", "project", "note", "annotations"):
+            self.assertEqual(again[name], found[name])
+
+    def test_hooks_get_valid_json(self):
+        """a hook gets valid JSON too, and what it returns is stored as it was"""
+        self.t.activate_hooks()
+        self.t.hooks.add("on-add-strict", """#!/usr/bin/env python3
+import json, sys
+print(json.dumps(json.loads(sys.stdin.readline())))
+""")
+        self.t(("add", "red \x1b[31mtext"))
+        self.assertEqual(json.loads(self.t("export")[1])[0]["description"], "red \x1b[31mtext")
+
+
 if __name__ == "__main__":
     from simpletap import TAPTestRunner
     unittest.main(testRunner=TAPTestRunner())

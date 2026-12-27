@@ -1070,7 +1070,7 @@ std::string Task::composeJSON (bool decorate /*= false*/) const
       out << '"'
           << i.first
           << "\":\""
-          << (type == "string" ? json::encode (i.second) : i.second)
+          << (type == "string" ? encodeJSON (i.second) : i.second)
           << '"';
 
       ++attributes_written;
@@ -1095,7 +1095,7 @@ std::string Task::composeJSON (bool decorate /*= false*/) const
         out << R"({"entry":")"
             << d.toISO ()
             << R"(","description":")"
-            << json::encode (i.second)
+            << encodeJSON (i.second)
             << "\"}";
 
         ++annotations_written;

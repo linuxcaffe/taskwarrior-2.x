@@ -6,6 +6,9 @@
   task, and Taskwarrior refused whatever it returned, unless that was the old one.
 - A date UDA is read as that date when it was stored in ISO form, as happens when a task goes
   through a hook or an import where the UDA isn't known. It was read as a day in 1970.
+- A control character in a task, such as the ESC of a pasted color, is escaped in the JSON
+  that 'export' and hooks get. JSON doesn't allow it as it is, so one such task could stop
+  every script and hook that read them.
 
 2.6.4 (2026-12-23)
 
