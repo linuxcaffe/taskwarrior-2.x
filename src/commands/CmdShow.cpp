@@ -26,7 +26,6 @@
 
 #include <cmake.h>
 #include <CmdShow.h>
-#include <cstdio>
 #include <vector>
 #include <sstream>
 #include <algorithm>
@@ -34,7 +33,6 @@
 #include <main.h>
 #include <Context.h>
 #include <FS.h>
-#include <JSON.h>
 #include <Table.h>
 #include <util.h>
 
@@ -412,26 +410,6 @@ int CmdShow::execute (std::string& output)
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-// json::encode leaves the rarer control characters, such as the ESC of a color, which JSON doesn't allow.
-static std::string encodeAll (const std::string& input)
-{
-  std::string output;
-  for (unsigned char c : json::encode (input))
-  {
-    if (c < 0x20)
-    {
-      char escaped[7];
-      snprintf (escaped, sizeof (escaped), "\\u%04x", c);
-      output += escaped;
-    }
-    else
-      output += c;
-  }
-
-  return output;
-}
-
-////////////////////////////////////////////////////////////////////////////////
 CmdShowRaw::CmdShowRaw ()
 {
   _keyword     = "_show";
@@ -467,7 +445,7 @@ int CmdShowRaw::execute (std::string& output)
     std::string separator = "{\n";
     for (auto& i : all)
     {
-      out << separator << '"' << encodeAll (i) << "\":\"" << encodeAll (Context::getContext ().config.get (i)) << '"';
+      out << separator << '"' << encodeJSON (i) << "\":\"" << encodeJSON (Context::getContext ().config.get (i)) << '"';
       separator = ",\n";
     }
     out << (all.empty () ? "{}\n" : "\n}\n");
