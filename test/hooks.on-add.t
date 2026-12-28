@@ -160,6 +160,21 @@ class TestHooksOnAdd(TestCase):
         logs = hook.get_logs()
         self.assertEqual(logs["output"]["msgs"][0], "FEEDBACK")
 
+    def test_onadd_escaped_emoji(self):
+        """on-add - an emoji that a hook hands back as \\ud83c\\udf89 is stored as that emoji"""
+        # What Python's json.dumps writes, unless told not to
+        self.t.hooks.add("on-add-escapes", "#!/usr/bin/env python3\n"
+                                           "import json, sys\n"
+                                           "print(json.dumps(json.loads(sys.stdin.buffer.readline().decode())))\n")
+
+        self.t("add party \U0001f389 caf\u00e9")
+
+        with open(os.path.join(self.t.datadir, "pending.data"), "rb") as f:
+            self.assertIn("party \U0001f389 caf\u00e9".encode("utf-8"), f.read())
+
+        code, out, err = self.t("_get 1.description")
+        self.assertEqual("party \U0001f389 caf\u00e9\n", out)
+
 if __name__ == "__main__":
     from simpletap import TAPTestRunner
     unittest.main(testRunner=TAPTestRunner())
