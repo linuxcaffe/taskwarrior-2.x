@@ -9,6 +9,9 @@
 - A control character in a task, such as the ESC of a pasted color, is escaped in the JSON
   that 'export' and hooks get. JSON doesn't allow it as it is, so one such task could stop
   every script and hook that read them.
+- An emoji that a hook or an import writes in escaped form (\ud83c\udf89, as Python's json does
+  unless told not to) is stored as that emoji. Each half was stored as three bytes that aren't
+  UTF-8, which shows as garbage and could stop a script that read them.
 
 2.6.4 (2026-12-23)
 
