@@ -258,7 +258,10 @@ int CmdShow::execute (std::string& output)
           i.first.substr (0, 21) != "urgency.user.project." &&
           i.first.substr (0, 17) != "urgency.user.tag."     &&
           i.first.substr (0, 21) != "urgency.user.keyword." &&
-          i.first.substr (0, 12) != "urgency.uda.")
+          i.first.substr (0, 12) != "urgency.uda."          &&
+          ! (i.first.length () > 14                         &&
+             i.first.substr (0,  4) == "tag."               &&
+             i.first.substr (i.first.length () - 10) == ".indicator"))
       {
         unrecognized.push_back (i.first);
       }

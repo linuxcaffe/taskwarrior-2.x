@@ -37,6 +37,33 @@
 #include <main.h>
 
 ////////////////////////////////////////////////////////////////////////////////
+// What the tags.indicator column shows: rc.tag.<tag>.indicator of each tag that has
+// one, sorted by tag, then rc.tag.indicator, once, if there are tags without.
+static std::string tagIndicators (const Task& task)
+{
+  auto& config = Context::getContext ().config;
+
+  auto tags = task.getTags ();
+  std::sort (tags.begin (), tags.end ());
+
+  std::string indicators;
+  bool others = false;
+  for (const auto& tag : tags)
+  {
+    auto indicator = config.get ("tag." + tag + ".indicator");
+    if (indicator == "")
+      others = true;
+    else
+      indicators += indicator;
+  }
+
+  if (others)
+    indicators += config.get ("tag.indicator");
+
+  return indicators;
+}
+
+////////////////////////////////////////////////////////////////////////////////
 ColumnTags::ColumnTags ()
 {
   _name      = "tags";
@@ -74,7 +101,7 @@ void ColumnTags::measure (Task& task, unsigned int& minimum, unsigned int& maxim
   {
     if (_style == "indicator")
     {
-      minimum = maximum = utf8_width (Context::getContext ().config.get ("tag.indicator"));
+      minimum = maximum = utf8_width (tagIndicators (task));
     }
     else if (_style == "count")
     {
@@ -135,7 +162,7 @@ void ColumnTags::render (
     }
     else if (_style == "indicator")
     {
-      renderStringRight (lines, width, color, Context::getContext ().config.get ("tag.indicator"));
+      renderStringRight (lines, width, color, tagIndicators (task));
     }
     else if (_style == "count")
     {

@@ -44,6 +44,8 @@ New Features in Taskwarrior 2.7.0
   - Date UDAs can be shown like any other date: age, countdown, relative...
   - A UDA can have a symbol for each of its values:
     uda.user.alice.indicator=A.
+  - So can a tag: tag.car.indicator=C shows C in the 'tags.indicator' column.
+    You still type +car, and filter on it.
   - A wait date after the due date, or an until date before it, is refused when
     you type it, and the message says why.
 

@@ -67,6 +67,8 @@ Also new:
 - A number UDA that goes through a hook or an import stays 5, where it became 5.000000.
 - uda.<name>.<value>.indicator sets the symbol that <name>.indicator shows for one
   value of a UDA. Other values show uda.<name>.indicator, as before.
+- tag.<tag>.indicator sets a symbol for one tag. tags.indicator shows the symbols of a
+  task's tags, and tag.indicator once for any without. The tags themselves don't change.
 - Date columns have a 'nice' format: due.nice shows Yesterday, Today, Tomorrow 3pm,
   Thursday, Nov20, Apr1'27. The nice.* settings change the wording.
 - Date UDAs have the formats of the other date columns: age, relative, countdown,

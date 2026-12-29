@@ -549,6 +549,76 @@ start       active*           ✓
         """
 
 
+class TestTagIndicators(TestCase):
+    def setUp(self):
+        """tag.<tag>.indicator: a symbol for one tag"""
+        self.t = Task()
+        self.t.config("verbose", "nothing")
+        self.t.config("report.xxx.sort", "id")
+        self.t.config("report.xxx.columns", "id,tags.indicator,description")
+
+    def rows(self, *args):
+        code, out, err = self.t(("xxx",) + args)
+        return [line.lstrip() for line in out.splitlines() if line]
+
+    def test_without_settings(self):
+        """Without symbols of their own, any number of tags is one tag.indicator"""
+        self.t("add one +car +home")
+        self.t("add two")
+        self.assertEqual(self.rows(), ["1 + one", "2   two"])
+
+    def test_own_symbols(self):
+        """Each tag's symbol, sorted by tag, then one tag.indicator for all the others"""
+        self.t.config("tag.car.indicator", "C")
+        self.t.config("tag.home.indicator", "H")
+        self.t("add one +home +car")
+        self.t("add two +zoo +car +bug")
+        self.t("add three +bug")
+        self.t("add four")
+        self.assertEqual(self.rows(), ["1 CH one", "2 C+ two", "3  + three", "4    four"])
+
+        self.t.config("tag.indicator", "T")
+        self.assertEqual(self.rows()[1:3], ["2 CT two", "3  T three"])
+
+    def test_emoji_width(self):
+        """An emoji is two cells wide"""
+        self.t.config("tag.car.indicator", "\U0001f697")
+        self.t.config("tag.home.indicator", "\U0001f3e0")
+        self.t("add one +car +home")
+        self.t("add two +car")
+        self.assertEqual(self.rows(), ["1 \U0001f697\U0001f3e0 one", "2   \U0001f697 two"])
+
+    def test_exact_tag(self):
+        """The tag is matched whole and with its case; an empty symbol counts as none"""
+        self.t.config("tag.car.indicator", "C")
+        self.t.config("tag.a.b.indicator", "D")
+        self.t.config("tag.void.indicator", "")
+        self.t("add one +Car")
+        self.t("add two +cars")
+        self.t(("add", "three", "tags:a.b"))
+        self.t("add four +void")
+        self.assertEqual(self.rows(), ["1 + one", "2 + two", "3 D three", "4 + four"])
+
+    def test_names_and_filters_unchanged(self):
+        """The tags column, filters and export keep the names"""
+        self.t.config("tag.car.indicator", "C")
+        self.t("add one +car")
+        self.t("add two")
+        code, out, err = self.t("xxx rc.report.xxx.columns:id,tags,description")
+        self.assertRegex(out, r"1 car +one")
+        self.assertEqual(self.rows("+car"), ["1 C one"])
+        self.assertEqual(["car"], self.t.export("1")[0]["tags"])
+
+    def test_show_recognizes(self):
+        """'show' knows the setting, and still reports a misspelt one"""
+        self.t.config("tag.car.indicator", "C")
+        self.t.config("tag.car.indicater", "C")
+        code, out, err = self.t("show")
+        unrecognized = out.split("unrecognized", 1)[1]
+        self.assertIn("tag.car.indicater", unrecognized)
+        self.assertNotIn("tag.car.indicator", unrecognized)
+
+
 class TestUDAValueIndicators(TestCase):
     def setUp(self):
         """uda.<name>.<value>.indicator: a symbol for one value of a UDA"""

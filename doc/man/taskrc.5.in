@@ -485,7 +485,25 @@ The character or string to show in the start.active column. Defaults to *.
 
 .TP
 .B tag.indicator=+
-The character or string to show in the tag.indicator column. Defaults to +.
+The character or string to show in the tags.indicator column. Defaults to +.
+
+.TP
+.B tag.<tag>.indicator=
+The character or string to show in the tags.indicator column for one tag. The column
+shows the symbol of each of a task's tags that has one, sorted by tag, and then
+tag.indicator, once, if it has tags without. The tags column shows the names, as
+always. For example:
+
+.RS
+.RS
+.br
+tag.car.indicator=C
+.br
+tag.home.indicator=H
+.RE
+
+shows CH for a task with the tags +home and +car, and C+ for one with +car and +bug.
+.RE
 
 .TP
 .B dependency.indicator=D
