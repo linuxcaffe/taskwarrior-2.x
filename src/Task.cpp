@@ -770,7 +770,7 @@ void Task::parseJSON (const json::object* root_obj)
         for (auto& t : tags->_data)
         {
           auto tag = (json::string*)t;
-          addTag (tag->_data);
+          addTag (json::decode (tag->_data));
         }
       }
 
@@ -1117,7 +1117,11 @@ std::string Task::composeJSON (bool decorate /*= false*/) const
       if (count++)
         out << ',';
 
-      out << '"' << tag << '"';
+      // A tag that needs no escapes is written as it is. encodeJSON would make a/b into a\/b,
+      // and older versions, which don't decode tags, would keep that backslash.
+      bool plain = std::none_of (tag.begin (), tag.end (), [] (unsigned char c)
+                                 { return c == '"' || c == '\\' || c < 0x20; });
+      out << '"' << (plain ? tag : encodeJSON (tag)) << '"';
     }
 
     out << ']';
