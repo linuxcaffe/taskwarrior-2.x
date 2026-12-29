@@ -21,13 +21,13 @@ own test suite, including the tests that came with those fixes.
 
 **Two versions to choose from:**
 
-- **2.6.4** is the release: 2.6.2 with its bugs fixed, and nothing else changed. If you use 2.6.2,
+- **2.6.5** is the release: 2.6.2 with its bugs fixed, and nothing else changed. If you use 2.6.2,
   [start there](#coming-from-262).
 - **2.7** is in development, on this branch: new recurrence, sync through git, tasks stored as JSON lines if you want them.
 
 ## This branch: 2.7
 
-`2.7-dev` is what 2.7 will be: everything in 2.6.4, and new features. It uses the same data files unless you ask for
+`2.7-dev` is what 2.7 will be: everything in 2.6.5, and new features. It uses the same data files unless you ask for
 JSON lines.
 
 - **Recurrence that works like you do.** Built in, with no hook:
@@ -88,8 +88,8 @@ through gittw are the newest. If something surprises you,
 
 **Recurring tasks** made by 2.7 need the
 [recurrence-overhaul hook](https://github.com/linuxcaffe/tw-recurrence_overhaul-hook), 3.3.0 or later, on every
-2.6 machine to come back there. It gives 2.6 the same recurrence. Without the hook, 2.6.4 shows such tasks and
-leaves them alone. 2.6.2 and 2.6.3 don't: they make a stray copy, stop every report once the date has passed, and
+2.6 machine to come back there. It gives 2.6 the same recurrence. Without the hook, 2.6.4 and later show such tasks and
+leave them alone. 2.6.2 and 2.6.3 don't: they make a stray copy, stop every report once the date has passed, and
 delete a template that has only a scheduled date. Update those, or set `recurrence=no` in their `.taskrc`. On 2.7 the hook isn't needed, and from 3.3.0 on it stands aside.
 
 **JSON lines,** if you use them: 2.6 reads them, but writes the old format, and its `undo` doesn't find a task stored
@@ -104,18 +104,20 @@ Back up `~/.task` first. Then, on Linux, into `~/.local`, with no sudo:
 curl -fsSL https://raw.githubusercontent.com/linuxcaffe/taskwarrior-2.6/main/install.sh | TASK_REF=2.7-dev bash
 ```
 
-Put `TASK_REF=release` there to go back to 2.6.4. If you've switched to JSON lines, 2.6.4 still reads your tasks.
+Put `TASK_REF=release` there to go back to 2.6.5. If you've switched to JSON lines, 2.6.5 still reads your tasks.
 
 ## Coming from 2.6.2
 
 There's nothing to learn and nothing to convert. Your commands, `.taskrc`, reports, hooks and scripts work as they
-did, on the same data files. You can run 2.6.4 on one machine and 2.6.2 on another, and go back whenever you like.
+did, on the same data files. You can run 2.6.5 on one machine and 2.6.2 on another, and go back whenever you like.
 
 Some of what's fixed:
 
-| In 2.6.2 | In 2.6.4 |
+| In 2.6.2 | In 2.6.5 |
 |---|---|
 | One date it can't read, and `task export` stops halfway: scripts get broken JSON | The date is left out, with a warning, and every task is exported |
+| An emoji written by a Python hook or import turns into garbage | It's stored as the emoji |
+| One pasted color code in a task breaks the JSON that scripts and hooks read | It's escaped |
 | A context such as `project:a or project:b` puts "or" at the start of each task you add | It doesn't |
 | A recurring task with `wait:someday` can stop every report | Reports work |
 | With an on-modify hook installed, finishing the middle task of a chain breaks the chain | The chain is repaired |
@@ -125,8 +127,9 @@ Some of what's fixed:
 | CMake 4 won't configure the source | It builds, without a warning, with CMake 4, current GCC and clang |
 
 There are more than fifty in all, listed in the [ChangeLog](ChangeLog) and in the release notes of
-[2.6.3](https://github.com/linuxcaffe/taskwarrior-2.x/releases/tag/v2.6.3) and
-[2.6.4](https://github.com/linuxcaffe/taskwarrior-2.x/releases/tag/v2.6.4). Most were made upstream after 2.6.2 and
+[2.6.3](https://github.com/linuxcaffe/taskwarrior-2.x/releases/tag/v2.6.3),
+[2.6.4](https://github.com/linuxcaffe/taskwarrior-2.x/releases/tag/v2.6.4) and
+[2.6.5](https://github.com/linuxcaffe/taskwarrior-2.x/releases/tag/v2.6.5). Most were made upstream after 2.6.2 and
 picked by hand wherever 2.6 has the same bug. Each keeps its author and the original commit's number.
 
 One fix may change what you see: tag completion now does what `complete.all.tags` says, so by default it offers
@@ -167,7 +170,7 @@ The one-line installer (Linux builds into `~/.local` with no sudo; Termux gets a
 curl -fsSL https://raw.githubusercontent.com/linuxcaffe/taskwarrior-2.6/main/install.sh | bash
 ```
 
-That is the latest release, 2.6.4. For the development build (Linux only), end the line with `TASK_REF=2.6-dev bash`
+That is the latest release, 2.6.5. For the development build (Linux only), end the line with `TASK_REF=2.6-dev bash`
 instead of `bash`. If a Taskwarrior 3.x is installed, the installer offers to replace it, and saves your tasks (`task export`) before removing anything. With
 [awesome-taskwarrior](https://github.com/linuxcaffe/awesome-taskwarrior)'s `tw`, the same thing is
 `tw -I taskwarrior`.
