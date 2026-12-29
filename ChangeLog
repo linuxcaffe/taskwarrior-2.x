@@ -1,5 +1,7 @@
 ------ current release ---------------------------
 
+2.6.6 -
+
 2.6.5 (2026-12-29)
 
 Five fixes. Four are about text that passes between Taskwarrior and hooks or scripts as JSON,
