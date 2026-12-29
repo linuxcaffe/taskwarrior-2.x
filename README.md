@@ -21,20 +21,22 @@ own test suite, including the tests that came with those fixes.
 
 **Two versions to choose from:**
 
-- **2.6.4** is the release: 2.6.2 with its bugs fixed, and nothing else changed. If you use 2.6.2, this is for you.
+- **2.6.5** is the release: 2.6.2 with its bugs fixed, and nothing else changed. If you use 2.6.2, this is for you.
 - **2.7** is in development: new recurrence, sync through git, tasks stored as JSON lines if you want them. It's
   [further down](#coming-in-27).
 
 ## Coming from 2.6.2
 
 There's nothing to learn and nothing to convert. Your commands, `.taskrc`, reports, hooks and scripts work as they
-did, on the same data files. You can run 2.6.4 on one machine and 2.6.2 on another, and go back whenever you like.
+did, on the same data files. You can run 2.6.5 on one machine and 2.6.2 on another, and go back whenever you like.
 
 Some of what's fixed:
 
-| In 2.6.2 | In 2.6.4 |
+| In 2.6.2 | In 2.6.5 |
 |---|---|
 | One date it can't read, and `task export` stops halfway: scripts get broken JSON | The date is left out, with a warning, and every task is exported |
+| An emoji written by a Python hook or import turns into garbage | It's stored as the emoji |
+| One pasted color code in a task breaks the JSON that scripts and hooks read | It's escaped |
 | A context such as `project:a or project:b` puts "or" at the start of each task you add | It doesn't |
 | A recurring task with `wait:someday` can stop every report | Reports work |
 | With an on-modify hook installed, finishing the middle task of a chain breaks the chain | The chain is repaired |
@@ -44,8 +46,9 @@ Some of what's fixed:
 | CMake 4 won't configure the source | It builds, without a warning, with CMake 4, current GCC and clang |
 
 There are more than fifty in all, listed in the [ChangeLog](ChangeLog) and in the release notes of
-[2.6.3](https://github.com/linuxcaffe/taskwarrior-2.x/releases/tag/v2.6.3) and
-[2.6.4](https://github.com/linuxcaffe/taskwarrior-2.x/releases/tag/v2.6.4). Most were made upstream after 2.6.2 and
+[2.6.3](https://github.com/linuxcaffe/taskwarrior-2.x/releases/tag/v2.6.3),
+[2.6.4](https://github.com/linuxcaffe/taskwarrior-2.x/releases/tag/v2.6.4) and
+[2.6.5](https://github.com/linuxcaffe/taskwarrior-2.x/releases/tag/v2.6.5). Most were made upstream after 2.6.2 and
 picked by hand wherever 2.6 has the same bug. Each keeps its author and the original commit's number.
 
 One fix may change what you see: tag completion now does what `complete.all.tags` says, so by default it offers
@@ -75,7 +78,7 @@ New features wait for 2.7.
 
 2.7 and 2.6 machines can share tasks. Recurring tasks made by 2.7 are the exception: a 2.6 machine needs the
 [recurrence-overhaul hook](https://github.com/linuxcaffe/tw-recurrence_overhaul-hook), 3.3.0 or later, to handle those.
-Without it, 2.6.4 shows them and leaves them alone, but 2.6.2 and 2.6.3 get them wrong
+Without it, 2.6.4 and later show them and leave them alone, but 2.6.2 and 2.6.3 get them wrong
 ([what happens](https://github.com/linuxcaffe/taskwarrior-2.x/blob/2.7-dev/README.md#sharing-tasks-with-26)).
 
 ## How it's tested
@@ -102,7 +105,7 @@ The one-line installer (Linux builds into `~/.local` with no sudo; Termux gets a
 curl -fsSL https://raw.githubusercontent.com/linuxcaffe/taskwarrior-2.6/main/install.sh | bash
 ```
 
-That is the latest release, 2.6.4. For the development build (Linux only), end the line with `TASK_REF=2.6-dev bash`
+That is the latest release, 2.6.5. For the development build (Linux only), end the line with `TASK_REF=2.6-dev bash`
 instead of `bash`. If a Taskwarrior 3.x is installed, the installer offers to replace it, and saves your tasks (`task export`) before removing anything. With
 [awesome-taskwarrior](https://github.com/linuxcaffe/awesome-taskwarrior)'s `tw`, the same thing is
 `tw -I taskwarrior`.
