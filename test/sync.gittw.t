@@ -171,6 +171,7 @@ class TestHandover(SyncCase):
         """A word that isn't understood stops it"""
         code, out, err = self.t.runError("sync now")
         self.assertIn("now", err)
+        self.assertIn("gittw -h", err)
         self.assertEqual(self.calls(), [])
 
     def test_tasks_untouched(self):

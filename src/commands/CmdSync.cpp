@@ -66,6 +66,7 @@ int CmdSync::execute (std::string& output)
   if (use == "")
     throw std::string ("Sync is not set up. There are two ways:\n"
                        "  gittw, with git: run 'gittw init' (https://github.com/linuxcaffe/gittw)\n"
+                       "    'gittw -h' lists all that it does\n"
                        "  a Taskserver: set 'taskd.server', and the other settings in 'man task-sync'");
 
   if (use == "gittw")
@@ -156,7 +157,8 @@ void CmdSync::handOver () const
     else if (closeEnough ("initialize", word, 4))
       throw std::string ("'task sync init' is for a Taskserver. For gittw, run 'gittw init'.");
     else
-      throw format ("'task sync' doesn't know '{1}'. With gittw it takes only a note: task sync -m 'before the trip'", word);
+      throw format ("'task sync' doesn't know '{1}'. With gittw it takes only a note: task sync -m 'before the trip'\n"
+                    "For what else gittw does, see 'gittw -h'.", word);
   }
 
   // Without a repository right here, git would look for one in the folders above.
