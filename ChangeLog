@@ -92,6 +92,9 @@ Also new:
 - An emoji that a hook or an import writes in escaped form (\ud83c\udf89, as Python's json does
   unless told not to) is stored as that emoji. Each half was stored as three bytes that aren't
   UTF-8, which shows as garbage and could stop a script that read them.
+- A tag is read from JSON like any other text. An escaped one, such as an emoji or \u00e9 from
+  a hook or an import, was stored with its escapes, so +tag didn't find it. A tag with a quote
+  or a backslash is escaped in the JSON that 'export' and hooks get, which wasn't valid before.
 
 
 2.6.4 (2026-12-23)

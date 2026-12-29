@@ -175,6 +175,29 @@ class TestHooksOnAdd(TestCase):
         code, out, err = self.t("_get 1.description")
         self.assertEqual("party \U0001f389 caf\u00e9\n", out)
 
+    def test_onadd_escaped_tags(self):
+        """on-add - escaped tags from a hook are stored as those tags, and found"""
+        self.t.hooks.add("on-add-escapes", "#!/usr/bin/env python3\n"
+                                           "import json, sys\n"
+                                           "task = json.loads(sys.stdin.buffer.readline().decode())\n"
+                                           "task['tags'].append('c/d')\n"
+                                           "print(json.dumps(task))\n")
+
+        tags = ["\U0001f697", "caf\u00e9", 'a"b', "plain"]
+        self.t(["add", "drive"] + ["+" + tag for tag in tags])
+        tags.append("c/d")
+
+        self.assertEqual(sorted(tags), sorted(self.t.export()[0]["tags"]))
+        for tag in ["\U0001f697", "caf\u00e9", "plain"]:
+            code, out, err = self.t("+" + tag + " count")
+            self.assertEqual("1\n", out, tag)
+
+        # A slash needs no escape, and older versions would keep the backslash
+        code, out, err = self.t("export")
+        self.assertIn('"c/d"', out)
+        self.t(("1", "modify", "+again"))
+        self.assertEqual(sorted(tags + ["again"]), sorted(self.t.export()[0]["tags"]))
+
 if __name__ == "__main__":
     from simpletap import TAPTestRunner
     unittest.main(testRunner=TAPTestRunner())
