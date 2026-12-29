@@ -10,7 +10,8 @@ hands every change to code you wrote yourself.
 
 All of that still runs on 2.6.2, and 2.6.2 is still what Debian 13, Ubuntu 24.04 LTS and Raspberry Pi OS
 ship. That is changing. Arch, Fedora, Homebrew and Termux have moved to 3.x, and Debian 14 and Ubuntu 26.10
-follow. Under 3.x your tasks live in a SQLite database instead of text files, with no simple way back.
+follow. Under 3.x your tasks live in a SQLite database instead of text files, and coming back to 2.6 means exporting
+them and importing them again.
 Meanwhile 2.6.2 is going stale where it stands: its build instructions no longer work, CMake 4 won't
 configure the source, and the documentation online now describes 3.x.
 
