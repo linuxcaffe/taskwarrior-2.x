@@ -44,8 +44,9 @@ JSON lines.
 - **`task sync` knows git.** With [gittw](https://github.com/linuxcaffe/gittw) set up, `task sync` runs it:
   tasks sync through a git repository of your own, merged by task and by attribute. gittw stays a separate program, and
   2.6 machines use it as `gittw sync`. If you have a Taskserver, `task sync` goes on using that. See `man task-sync`.
-- **Tasks as JSON lines.** Set `data.format=json`, and `pending.data` and `completed.data` hold one JSON object per
-  task, as `task export` shows it but without the computed `id` and `urgency`. Anything can read your tasks then:
+- **Tasks as JSON lines.** This isn't a new format: it's the JSON that `task export` has always given, one task per
+  line, without the computed `id` and `urgency`. Taskwarrior 2.6 can already read it. Set `data.format=json`, and
+  `pending.data` and `completed.data` are written that way. Anything can read your tasks then:
 
   ```bash
   jq -r 'select(.status == "pending") | .description' ~/.task/pending.data
@@ -53,6 +54,10 @@ JSON lines.
 
   It's off unless you set it, both formats are always read, and setting it back to `ff4` changes the files back as
   they're written. Only read the files that way: change tasks with `task`, so that hooks and `undo` work.
+
+  Two things to know if you also use 2.6: its `undo` can't take back a change that 2.7 wrote as JSON, and if you sync
+  with gittw, every machine needs gittw 0.14.0 or later before one of them uses `json`. Older ones can lose tasks in
+  a merge.
 - **The configuration as JSON.** `task _show json` prints every setting in effect as one JSON object, defaults and
   included files too: `task _show json | jq -r '."data.location"'`. 2.6 refuses it, and `task _show` is as before.
 - **A symbol for each value of a UDA.** `uda.user.alice.indicator=A` shows A in the `user.indicator` column for
