@@ -188,6 +188,8 @@ int CmdShow::execute (std::string& output)
     " nice.format.week"
     " nice.format.year"
     " obfuscate"
+    " pager.info"
+    " pager.report"
     " print.empty.columns"
     " recurrence"
     " recurrence.confirmation"

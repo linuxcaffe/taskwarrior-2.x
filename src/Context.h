@@ -55,6 +55,7 @@ public:
 
   int initialize (int, const char**);  // all startup
   int run ();
+  bool page (const std::string&);      // output through pager.info or pager.report
   int dispatch (std::string&);         // command handler dispatch
 
   int getWidth ();                     // determine terminal width

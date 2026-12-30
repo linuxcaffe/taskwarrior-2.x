@@ -66,6 +66,9 @@ JSON lines.
 - **A symbol for each tag.** With `tag.car.indicator=🚗` and `tag.home.indicator=🏠`, the `tags.indicator` column
   shows 🚗🏠 for a task with both, and `tag.indicator` (`+`) once for tags without a symbol. The tag stays `car`: that's
   what you type, filter on and use in contexts. 2.6 ignores the setting and shows its one `+`.
+- **Task info from the top.** With `pager.info=less -FRX`, a long `task 42 info` opens in `less`, at its first line. One
+  that fits on the screen is shown as before, and so is output to a pipe or a script. `pager.report` does it for
+  reports. 2.6 ignores both settings.
 - **Dates as people say them.** `due.nice` in a report's columns shows Yesterday, Today, Tomorrow 3pm, Thursday,
   Nov20 or Apr1'27, for any date column. The `nice.*` settings change the wording. 2.6 refuses a report that uses it,
   so on machines that share a `.taskrc` with 2.6, keep it in a file of their own.

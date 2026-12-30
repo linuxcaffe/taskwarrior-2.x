@@ -158,6 +158,8 @@ syn match taskrcGoodKey '^\s*\Vnice.format.time='he=e-1
 syn match taskrcGoodKey '^\s*\Vnice.format.week='he=e-1
 syn match taskrcGoodKey '^\s*\Vnice.format.year='he=e-1
 syn match taskrcGoodKey '^\s*\Vobfuscate='he=e-1
+syn match taskrcGoodKey '^\s*\Vpager.info='he=e-1
+syn match taskrcGoodKey '^\s*\Vpager.report='he=e-1
 syn match taskrcGoodKey '^\s*\Vprint.empty.columns='he=e-1
 syn match taskrcGoodKey '^\s*\Vrecurrence='he=e-1
 syn match taskrcGoodKey '^\s*\Vrecurrence.confirmation='he=e-1

@@ -845,6 +845,21 @@ When enabled, this setting causes a change log of each task to be displayed by
 the 'info' command. Default value is "1".
 
 .TP
+.B pager.info=
+A pager for the 'info' command, so that a long one starts at its top. With
+"less -FRX", one that fits on the screen is shown as before, colors are kept, and
+the text stays on the screen afterwards. It is only used on a terminal: output to
+a file, a pipe or a script is unchanged. If the pager can't be run, the output is
+shown without it. "task rc.pager.info= <id> info" leaves it out once. Default value
+is empty, for no pager.
+
+.TP
+.B pager.report=
+The same for reports: next, list, your own, and timesheet. A report still has its
+own limit, so one with "limit:page" in its filter shows one page. Default value is
+empty, for no pager.
+
+.TP
 .B nice.format.present=Yesterday,Today,Tomorrow
 .TP
 .B nice.format.week=A

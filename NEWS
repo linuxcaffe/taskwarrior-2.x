@@ -49,6 +49,12 @@ New Features in Taskwarrior 2.7.0
   - A wait date after the due date, or an until date before it, is refused when
     you type it, and the message says why.
 
+  Long task info, and long reports
+
+  - With pager.info=less -FRX in your .taskrc, 'task <id> info' starts at the top
+    instead of scrolling past it. Whatever fits on the screen is shown as before.
+    pager.report does the same for reports.
+
   Thanks to everyone who kept Taskwarrior 2 going, and to those who described
   what recurrence should have been.
 

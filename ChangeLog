@@ -69,6 +69,9 @@ Also new:
   value of a UDA. Other values show uda.<name>.indicator, as before.
 - tag.<tag>.indicator sets a symbol for one tag. tags.indicator shows the symbols of a
   task's tags, and tag.indicator once for any without. The tags themselves don't change.
+- pager.info names a pager for 'task <id> info', such as 'less -FRX', so that a long one
+  starts at its top. pager.report does it for reports. They are only used on a terminal.
+  The default is none.
 - Date columns have a 'nice' format: due.nice shows Yesterday, Today, Tomorrow 3pm,
   Thursday, Nov20, Apr1'27. The nice.* settings change the wording.
 - Date UDAs have the formats of the other date columns: age, relative, countdown,

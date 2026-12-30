@@ -35,6 +35,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
+#include <signal.h>
+#include <sys/wait.h>
 #include <FS.h>
 #include <Eval.h>
 #include <Variant.h>
@@ -152,6 +154,8 @@ std::string configurationDefaults =
   "journal.time.start.annotation=Started task     # Annotation description for the start journal entry\n"
   "journal.time.stop.annotation=Stopped task      # Annotation description for the stop  journal entry\n"
   "journal.info=1                                 # Display task journal with info command\n"
+  "pager.info=                                    # Pager for the info command, such as 'less -FRX'\n"
+  "pager.report=                                  # Pager for reports\n"
   "\n"
   "# Dependency controls\n"
   "dependency.reminder=1                          # Nags on dependency chain violations\n"
@@ -829,8 +833,9 @@ int Context::run ()
         std::cerr << h << '\n';
   }
 
-  // Dump the report output.
-  std::cout << output;
+  // Dump the report output. 'info' and reports can go through a pager.
+  if (! page (output))
+    std::cout << output;
 
   // Dump all footnotes, controlled by 'footnote' verbosity token.
   if (verbose ("footnote"))
@@ -851,6 +856,53 @@ int Context::run ()
       std::cerr << e << '\n';
 
   return rc;
+}
+
+////////////////////////////////////////////////////////////////////////////////
+// Shows the output of 'info' or a report in the pager that 'pager.info' or
+// 'pager.report' names. Returns false when there is nothing to page, or the pager
+// can't be run, and then the output is still to be written.
+bool Context::page (const std::string& output)
+{
+  if (output == "")
+    return false;
+
+  auto command = commands.find (cli2.getCommand ());
+  if (command == commands.end ())
+    return false;
+
+  std::string pager;
+  if (command->first == "information")
+    pager = config.get ("pager.info");
+  else if (command->second->category () == Command::Category::report)
+    pager = config.get ("pager.report");
+
+  // Only on the terminal that the keys come from, and in its foreground. A program that
+  // captures the output through a pseudo-terminal of its own gets it unpaged.
+  if (pager == "" ||
+      tcgetpgrp (STDOUT_FILENO) != getpgrp ())
+    return false;
+
+  // What was written so far comes first.
+  std::cout << std::flush;
+
+  FILE* out = popen (pager.c_str (), "w");
+  if (! out)
+    return false;
+
+  // Leaving the pager early is no error, and Ctrl-C is for the pager.
+  auto old_pipe = signal (SIGPIPE, SIG_IGN);
+  auto old_int  = signal (SIGINT,  SIG_IGN);
+
+  fwrite (output.data (), 1, output.size (), out);
+  int status = pclose (out);
+
+  signal (SIGPIPE, old_pipe);
+  signal (SIGINT,  old_int);
+
+  // The shell's codes for a command that isn't there, or can't be executed.
+  return ! (WIFEXITED (status) &&
+            (WEXITSTATUS (status) == 126 || WEXITSTATUS (status) == 127));
 }
 
 ////////////////////////////////////////////////////////////////////////////////
