@@ -85,6 +85,8 @@ Also new:
   "not a valid date". Now 'sched' is always 'scheduled'.
 - 'sched' and 'pri' are synonyms of 'scheduled' and 'priority', not abbreviations: they work
   whatever abbreviation.minimum is. Only a UDA with exactly that name comes first.
+- A development version says which one it is, by the date and hash of its commit:
+  2.7.0-dev.20261230+7531e94. A release is still just its number.
 - If a short name does fit several attributes, 'add' and 'modify' warn that it became text,
   and a date that uses one is refused with the names that it could be.
 

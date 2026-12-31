@@ -36,19 +36,40 @@ else (EXISTS ${CMAKE_SOURCE_DIR}/src/libshared/src)
                    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
 endif (EXISTS ${CMAKE_SOURCE_DIR}/src/libshared/src)
 
+# The commit and its date: from git (.git is a file in a linked worktree), or, in a 'git archive', from
+# cmake/commit.txt, which git filled in. A plain release tarball has neither.
 message ("-- Looking for SHA1 references")
-if (EXISTS ${CMAKE_SOURCE_DIR}/.git/index)
-  set (HAVE_COMMIT true)
-  execute_process (COMMAND git log -1 --pretty=format:%h --no-show-signature
+set (COMMIT_INFO "")
+if (EXISTS ${CMAKE_SOURCE_DIR}/.git)
+  execute_process (COMMAND git log -1 "--pretty=format:%H %cs" --no-show-signature
                    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
-                   OUTPUT_VARIABLE COMMIT)
-  configure_file ( ${CMAKE_SOURCE_DIR}/commit.h.in
-                   ${CMAKE_SOURCE_DIR}/commit.h)
+                   OUTPUT_VARIABLE COMMIT_INFO ERROR_QUIET)
+  # A later commit, pull or checkout: 'make' configures again, so that the version is never an old one
+  execute_process (COMMAND git rev-parse --git-path logs/HEAD
+                   WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+                   OUTPUT_VARIABLE GIT_HEAD_LOG OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+  get_filename_component (GIT_HEAD_LOG "${GIT_HEAD_LOG}" ABSOLUTE BASE_DIR ${CMAKE_SOURCE_DIR})
+  if (EXISTS "${GIT_HEAD_LOG}")
+    set_property (DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${GIT_HEAD_LOG}")
+  endif (EXISTS "${GIT_HEAD_LOG}")
+elseif (EXISTS ${CMAKE_SOURCE_DIR}/cmake/commit.txt)
+  file (STRINGS ${CMAKE_SOURCE_DIR}/cmake/commit.txt COMMIT_INFO LIMIT_COUNT 1)
+  set_property (DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/cmake/commit.txt)
+endif (EXISTS ${CMAKE_SOURCE_DIR}/.git)
+
+# A -dev version says which one it is: 2.7.0-dev.20261230+7531e94. A release is just its number
+set (VERSION "${PROJECT_VERSION}")
+if (COMMIT_INFO MATCHES "^([0-9a-f]+) ([0-9]+)-([0-9]+)-([0-9]+)$")
+  set (HAVE_COMMIT true)
+  set (COMMIT_DATE "${CMAKE_MATCH_2}${CMAKE_MATCH_3}${CMAKE_MATCH_4}")
+  string (SUBSTRING "${CMAKE_MATCH_1}" 0 7 COMMIT)
   message ("-- Found SHA1 reference: ${COMMIT}")
-endif (EXISTS ${CMAKE_SOURCE_DIR}/.git/index)
+  if (PROJECT_VERSION MATCHES "-dev$")
+    set (VERSION "${PROJECT_VERSION}.${COMMIT_DATE}+${COMMIT}")
+  endif (PROJECT_VERSION MATCHES "-dev$")
+endif (COMMIT_INFO MATCHES "^([0-9a-f]+) ([0-9]+)-([0-9]+)-([0-9]+)$")
 
 set (PACKAGE "${PROJECT_NAME}")
-set (VERSION "${PROJECT_VERSION}")
 set (PACKAGE_BUGREPORT "https://github.com/linuxcaffe/taskwarrior-2.x/issues")
 set (PACKAGE_NAME "${PACKAGE}")
 set (PACKAGE_TARNAME "${PACKAGE}")
@@ -147,6 +168,9 @@ message ("-- Configuring cmake.h")
 configure_file (
   ${CMAKE_SOURCE_DIR}/cmake.h.in
   ${CMAKE_SOURCE_DIR}/cmake.h)
+configure_file (
+  ${CMAKE_SOURCE_DIR}/commit.h.in
+  ${CMAKE_SOURCE_DIR}/commit.h)
 
 add_subdirectory (src)
 add_subdirectory (src/commands)

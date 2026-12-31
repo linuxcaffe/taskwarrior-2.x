@@ -25,6 +25,7 @@
 ////////////////////////////////////////////////////////////////////////////////
 
 #include <cmake.h>
+#include <commit.h>
 #include <iostream>
 #include <string>
 #include <stdlib.h>

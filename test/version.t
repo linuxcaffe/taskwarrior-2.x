@@ -97,7 +97,7 @@ class TestVersion(TestCase):
 
         ver = version[0]
         ver_expected = self.slurp()
-        self.assertEqual(ver_expected, ver)
+        self.assertEqual(ver_expected, re.sub(r"(-dev)\.\d{8}\+[0-9a-f]{7}$", r"\1", ver))
 
         code, out, err = self.t.diag()
         self.assertIn(ver_expected, out)
@@ -105,7 +105,19 @@ class TestVersion(TestCase):
     def test_version_option(self):
         """Verify that  'task --version' returns something valid"""
         code, out, err = self.t("--version")
-        self.assertRegex(out, r'^\d\.\d+\.\d+(\.\w+|-\w+)?$')
+        self.assertRegex(out, r'^\d\.\d+\.\d+(\.\w+|-\w+(\.\d{8}\+[0-9a-f]{7})?)?$')
+
+    @unittest.skipUnless(os.path.exists("../.git"), "a tarball without git's commit")
+    def test_dev_version_names_its_commit(self):
+        """A -dev version ends with its commit's date and hash; a release is only its number"""
+        code, out, err = self.t("--version")
+        number = self.slurp()
+        if number.endswith("-dev"):
+            self.assertRegex(out, r'^' + re.escape(number) + r'\.\d{8}\+[0-9a-f]{7}$')
+            self.assertIn(out.strip(), self.t("version")[1])
+            self.assertEqual(out, self.t("_get system.version")[1])
+        else:
+            self.assertEqual(out.strip(), number)
 
 
 if __name__ == "__main__":

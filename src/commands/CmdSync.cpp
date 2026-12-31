@@ -25,6 +25,7 @@
 ////////////////////////////////////////////////////////////////////////////////
 
 #include <cmake.h>
+#include <commit.h>
 #include <CmdSync.h>
 #include <sstream>
 #include <fstream>

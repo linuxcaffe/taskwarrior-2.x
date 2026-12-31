@@ -25,14 +25,12 @@
 ////////////////////////////////////////////////////////////////////////////////
 
 #include <cmake.h>
+#include <commit.h>
 #include <CmdVersion.h>
 #include <sstream>
 #include <stdlib.h>
 #include <Context.h>
 #include <Table.h>
-#ifdef HAVE_COMMIT
-#include <commit.h>
-#endif
 #include <shared.h>
 #include <format.h>
 

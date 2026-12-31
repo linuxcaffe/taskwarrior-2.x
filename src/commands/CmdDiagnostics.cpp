@@ -25,6 +25,7 @@
 ////////////////////////////////////////////////////////////////////////////////
 
 #include <cmake.h>
+#include <commit.h>
 #include <CmdDiagnostics.h>
 #include <CmdSync.h>
 #include <iomanip>
@@ -37,9 +38,6 @@
 #include <Recurrence.h>
 #include <shared.h>
 #include <format.h>
-#ifdef HAVE_COMMIT
-#include <commit.h>
-#endif
 
 #ifdef HAVE_LIBGNUTLS
 #include <gnutls/gnutls.h>

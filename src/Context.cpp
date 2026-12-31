@@ -25,6 +25,7 @@
 ////////////////////////////////////////////////////////////////////////////////
 
 #include <cmake.h>
+#include <commit.h>
 #include <Context.h>
 #include <iostream>
 #include <fstream>
@@ -47,9 +48,6 @@
 #include <main.h>
 #include <regex>
 
-#ifdef HAVE_COMMIT
-#include <commit.h>
-#endif
 
 #include <stdio.h>
 #include <sys/ioctl.h>
