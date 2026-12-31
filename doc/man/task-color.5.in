@@ -168,8 +168,9 @@ combination:
 you are mixing a 16-color and 256-color specification.  Taskwarrior will map red
 to color1, and proceed.  Note that red and color1 are not quite the same tone.
 
-Note also that there is no bold or bright attributes when dealing with 256
-colors, but there is still underline available.
+Bold and underline work with 256 colors too.  A bold 16-color, such as 'bold red',
+is mapped to the bright color (color9) instead of to bold text.  There is no
+bright attribute when dealing with 256 colors.
 
 .SH LEGEND
 Taskwarrior will show examples of all defined colors used in your .taskrc, or

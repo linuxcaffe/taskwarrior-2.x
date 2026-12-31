@@ -2,7 +2,7 @@
 
 2.7.0 -
 
-Everything in 2.6.5, and what follows.
+Everything in 2.6.6, and what follows.
 
 Recurrence is new, and built in: what the recurrence-overhaul hook gives to 2.6, on the
 same data. See RECURRENCE in 'man task'.
@@ -87,6 +87,13 @@ Also new:
   whatever abbreviation.minimum is. Only a UDA with exactly that name comes first.
 - If a short name does fit several attributes, 'add' and 'modify' warn that it became text,
   and a date that uses one is refused with the names that it could be.
+
+2.6.6 -
+
+- Bold works together with 256 colors. In 'bold rgb555' it was accepted and then ignored, and a
+  rule such as color.uda.priority.H=bold lost it as soon as another rule gave the task a 256-color
+  text or background. Underline and inverse were always kept. 'bold red' beside a 256 color is
+  still bright red, as before.
 
 2.6.5 (2026-12-29)
 
