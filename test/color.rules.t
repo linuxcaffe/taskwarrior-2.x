@@ -255,6 +255,31 @@ class TestColorRulesMerging(TestCase):
         self.assertIn('\x1b[31mhometask', out)  # Red
 
 
+class TestBold256(TestCase):
+    def setUp(self):
+        self.t = Task()
+        self.t.config('_forcecolor',          'on')
+        self.t.config('fontunderline',        'off')
+        self.t.config('color.alternate',      '')
+        self.t.config('rule.precedence.color', 'overdue,due.today,due,uda.')
+        self.t.config('color.uda.priority.H', 'bold')
+
+    def test_bold_blends_with_256_colors(self):
+        """bold in one color rule survives a 256-color background from another"""
+        self.t.config('color.due', 'on rgb001')
+        self.t.config('color.overdue', '')
+        self.t.config('color.due.today', '')
+        self.t("add priority:H due:3days bold_and_blue")
+        self.t("add due:3days only_blue")
+
+        code, out, err = self.t("list")
+        both, = [line for line in out.splitlines() if 'bold_and_blue' in line]
+        blue, = [line for line in out.splitlines() if 'only_blue' in line]
+        self.assertIn('\x1b[1m\x1b[48;5;17m', both)
+        self.assertIn('\x1b[48;5;17m', blue)
+        self.assertNotIn('\x1b[1m', blue)
+
+
 if __name__ == "__main__":
     from simpletap import TAPTestRunner
     unittest.main(testRunner=TAPTestRunner())

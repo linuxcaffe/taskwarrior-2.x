@@ -2,6 +2,11 @@
 
 2.6.6 -
 
+- Bold works together with 256 colors. In 'bold rgb555' it was accepted and then ignored, and a
+  rule such as color.uda.priority.H=bold lost it as soon as another rule gave the task a 256-color
+  text or background. Underline and inverse were always kept. 'bold red' beside a 256 color is
+  still bright red, as before.
+
 2.6.5 (2026-12-29)
 
 Five fixes. Four are about text that passes between Taskwarrior and hooks or scripts as JSON,
